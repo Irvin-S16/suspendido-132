@@ -100,9 +100,11 @@
        ===================================================================== */
     .nav {
       position: sticky; top: 0; z-index: 50;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--line);
+      background: #0B1118;
+      border-bottom: 1px solid #0B1118;
     }
+    .nav__inner { position: relative; }
+    .nav__toggle { display: none; }
     .nav__list { display: flex; }
     .nav__list li { flex: 1 1 0; min-width: 0; }
     .nav__link {
@@ -110,13 +112,14 @@
       padding: 1.25rem 0.25rem;
       text-align: center;
       text-decoration: none;
+      color: #FFFFFF;
       font-family: var(--font-label);
       font-weight: 700;
       font-size: 0.8125rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
-    .nav__link:hover { color: var(--accent-blue); }
+    .nav__link:hover { color: #82B7FF; }
 
     /* Reading progress: a 2px accent line that sits on the navbar divider */
     .progress {
@@ -638,7 +641,7 @@
     }
     .meth-item[open] .meth-chevron {
       background: var(--accent-blue);
-      color: var(--bg-surface);
+      color: #0B1118;
       transform: rotate(90deg);
     }
     .meth-summary:hover .h4 {
@@ -784,13 +787,62 @@
               --s-4: 1.75rem; --s-5: 2.75rem; --s-6: 4rem; }
       .rail span { display: none; }
       .team-grid { grid-template-columns: 1fr; }
-      .nav__link { padding: 1rem 0; font-size: 0.6875rem; letter-spacing: 0.04em; }
+      .nav { --nav-h: 3.25rem; }
+      .nav__inner {
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-inline: var(--s-2);
+      }
+      .nav__toggle {
+        display: inline-grid;
+        width: 2.75rem;
+        height: 2.75rem;
+        place-items: center;
+        border: 0;
+        background: transparent;
+        padding: 0.65rem;
+      }
+      .nav__toggle-box,
+      .nav__toggle-box::before,
+      .nav__toggle-box::after {
+        display: block;
+        width: 1.35rem;
+        height: 2px;
+        background: #FFFFFF;
+        transition: transform 180ms ease, opacity 180ms ease;
+      }
+      .nav__toggle-box { position: relative; }
+      .nav__toggle-box::before,
+      .nav__toggle-box::after { content: ''; position: absolute; left: 0; }
+      .nav__toggle-box::before { top: -0.4rem; }
+      .nav__toggle-box::after { top: 0.4rem; }
+      .nav.is-open .nav__toggle-box { background: transparent; }
+      .nav.is-open .nav__toggle-box::before { top: 0; transform: rotate(45deg); }
+      .nav.is-open .nav__toggle-box::after { top: 0; transform: rotate(-45deg); }
+      .nav__list {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        max-height: calc(100vh - var(--nav-h));
+        overflow-y: auto;
+        background: #0B1118;
+        border-top: 1px solid #2A3440;
+        border-bottom: 1px solid #2A3440;
+        box-shadow: 0 0.75rem 1.5rem color-mix(in srgb, #000000 24%, transparent);
+      }
+      .nav.is-open .nav__list { display: block; }
+      .nav__list li { flex: none; }
+      .nav__link { padding: 0.9rem var(--s-2); font-size: 0.75rem; text-align: left; border-top: 1px solid #2A3440; }
+      .nav__list li:first-child .nav__link { border-top: 0; }
       .meth-body { padding-left: 0; }
-      .lgu-list { grid-template-columns: 1fr; }
-      .stats { --n: 1; }
-      .stats[data-keep-cols] { --n: 3; }
-      .stat + .stat { padding-left: 0; border-left: 0; border-top: 1px solid var(--line-soft); margin-top: var(--s-2); padding-top: var(--s-2); }
-      .stats[data-keep-cols] .stat + .stat { padding-left: var(--s-1); border-left: 1px solid var(--line-soft); border-top: 0; margin-top: 0; padding-top: var(--s-2); }
+    }
+
+    @media (max-width: 374px) {
+      :root { --s-4: 1.5rem; --s-5: 2rem; --s-6: 3rem; }
     }
   </style>
 </head>
@@ -801,17 +853,22 @@
        NAVBAR
        ===================================================================== -->
   <nav class="nav" aria-label="Primary">
-    <ul class="nav__list">
-      <li><a class="nav__link" href="#nutshell">Overview</a></li>
-      <li><a class="nav__link" href="#rqs">Questions</a></li>
-      <li><a class="nav__link" href="#explorer">Explorer</a></li>
-      <li><a class="nav__link" href="#methodology">Method</a></li>
-      <li><a class="nav__link" href="#interpretation">Findings</a></li>
-      <li><a class="nav__link" href="#conclusion">Conclusion</a></li>
-      <li><a class="nav__link" href="#recommendations">Actions</a></li>
-      <li><a class="nav__link" href="#ml">ML Model</a></li>
-      <li><a class="nav__link" href="#about">About Us</a></li>
-    </ul>
+    <div class="nav__inner">
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu">
+        <span class="nav__toggle-box" aria-hidden="true"></span>
+      </button>
+      <ul class="nav__list" id="primary-navigation">
+        <li><a class="nav__link" href="#nutshell">Overview</a></li>
+        <li><a class="nav__link" href="#rqs">Questions</a></li>
+        <li><a class="nav__link" href="#explorer">Explorer</a></li>
+        <li><a class="nav__link" href="#methodology">Method</a></li>
+        <li><a class="nav__link" href="#interpretation">Findings</a></li>
+        <li><a class="nav__link" href="#conclusion">Conclusion</a></li>
+        <li><a class="nav__link" href="#recommendations">Actions</a></li>
+        <li><a class="nav__link" href="#ml">ML Model</a></li>  
+        <li><a class="nav__link" href="#about">About Us</a></li>
+      </ul>
+    </div>
     <div id="progress" class="progress" aria-hidden="true"></div>
   </nav>
 
@@ -910,7 +967,7 @@
         <div class="sec__body">
           <div class="split">
             <header class="split__head">
-              <h2 id="nutshell-h" class="h2">Metro Manila Class Suspensions vs. Antecedent Rainfall &amp; Warnings</h2>
+              <h2 id="nutshell-h" class="h2">NUTSHELL PLOT</h2>
             </header>
 
             <div class="split__main">
@@ -923,7 +980,7 @@
                   </div>
                 </div>
                 <figcaption>
-                  <strong>Metro Manila Class Suspensions vs. Antecedent Rainfall &amp; Warnings.</strong> Overview of LGU announcement offsets relative to the 6:00 a.m. benchmark across 24-hour antecedent rainfall amounts, categorized by active PAGASA Heavy Rainfall Warning (HRW) levels. Most declarations cluster in the preventive window (&lt; 06:00 AM) under moderate to severe warning triggers.
+                  Overview of LGU announcement offsets relative to the 6:00 a.m. benchmark across 24-hour antecedent rainfall amounts, categorized by active PAGASA Heavy Rainfall Warning (HRW) levels. Most declarations cluster in the preventive window (&lt; 06:00 AM) under moderate to severe warning triggers.
                 </figcaption>
               </figure>
             </div>
@@ -1045,7 +1102,7 @@
                     <path d="M 522.64 716.94 524.31 740.6 518.37 737.95 510.73 751.25 513.23 771.51 473.92 789.51 460.22 788.5 441.75 792.94 427.82 791.93 405.91 773.64 363.74 746.78 363.34 743.16 391.45 705.06 396.59 691.5 399.03 688.82 416.37 696.23 428.85 707.78 461.33 697.5 492.68 670.12 507.2 672.21 521.1 669 522.89 682.45 513.77 712.03 522.64 716.94 Z" data-lgu="Mandaluyong"/>
                     <path d="M 269.26 543.54 257.53 580.71 290.69 605.75 303.85 613.34 349.1 648.06 357.74 648.85 362.43 657.94 385.28 675.59 396.59 691.5 391.45 705.06 363.34 743.16 363.74 746.78 346 763.29 298.08 812.57 294.64 807.62 275.83 815.62 276.34 817.3 264.77 820.88 256.67 820.95 251.53 809.36 250.34 807.02 237.43 777.11 199.66 747.82 193.72 752.74 182.61 743.68 191.59 735.31 183.12 726.07 169.65 741.6 153.11 722.98 158.25 709.53 148.11 701.22 157.17 695.15 192.98 693.32 205.6 697.35 234.51 690.86 252.15 708.11 271.88 717.12 289.24 706.64 299.36 694.45 317.01 693.53 328.66 688.89 345.69 694 347.56 688.15 327.21 684.19 315.53 690.27 302.97 686.17 284.1 702.64 267.08 708.52 254.83 703.46 243.8 689.55 230.75 686.7 220.24 691.02 189.54 689.48 147.03 690.01 98.54 696.08 94.11 680.55 123.1 671.23 126.19 662.96 113.77 632.95 118.24 625.55 127.67 640.61 129.49 653.91 138.67 665.16 153.11 670.21 149.98 642.25 156.46 642.77 156.66 632.38 149.67 632.64 146 622.88 148.42 605.78 154.25 591.56 146.4 575.97 156.86 576.99 170.7 561.55 165.39 551.06 180.85 549.5 197.93 551.36 200.91 547.75 221.12 546.59 216.8 536.16 223.96 533 242.18 534.78 269.26 543.54 Z" data-lgu="Manila"/>
                     <path d="M 692.45 597.44 664.83 601.95 662.72 596.4 633.53 594.72 630.35 601.46 616.45 587.9 607.56 602.73 595.56 609.21 581.95 603.33 585.64 596.28 580.39 588.13 579.28 572.59 588.77 567.93 590.73 546.44 597.64 542.94 611.51 514.62 619.55 515.15 634.93 503.53 625.66 494.85 620.94 475.25 631.03 468.06 656.81 435.88 670.42 445.01 675.45 440.28 670.28 426.12 676.02 414.24 694.92 393.75 714.39 408.54 742.16 405.9 747.44 416.62 759.13 423.14 770.04 412.94 785.1 418.67 783.94 430.03 799 455.14 798.46 470.56 785.39 482.3 776.8 514.74 783.65 545.62 764.95 538.69 759.58 532.62 745.23 541.3 731.07 533.85 712.74 543.13 701.15 542.16 692.62 554.67 687.16 575.72 692.45 597.44 Z" data-lgu="Marikina"/>
-                    <path d="M 517.97 1168.78 507.6 1203.6 502.51 1237.2 497.06 1237.2 497.34 1424.17 500.64 1443.54 504.59 1445.89 503.54 1462.88 509.96 1485.11 519.94 1493.23 503.51 1515.4 499.76 1531.12 488.42 1539.5 476.51 1538.64 466.08 1524.45 443.03 1544.68 432.37 1548.51 409.07 1573.44 400.48 1575.67 379.85 1594.67 345.97 1610.35 334.49 1610.39 340.2 1583.04 343.36 1528.66 352.4 1513.76 355.24 1490.59 343.73 1472.48 339.89 1449.31 348.84 1420.74 352.4 1391.98 389.29 1335.28 390.28 1314.12 396.36 1291.22 405.66 1288.86 445.98 1265.96 454.97 1257.73 456.81 1257.28 455.05 1242.98 455.02 1241.86 454.08 1240.4 453.74 1240.11 452.69 1238.88 453.06 1237.91 453.77 1235.04 456.47 1234.26 458.15 1232.99 462.41 1227.26 462.58 1226.62 462.53 1225.39 462.75 1224.5 466.96 1220.44 467.76 1217.34 471.88 1213.4 474.75 1210.34 474.52 1163.89 517.97 1168.78 Z" data-lgu="Muntinlupa"/>
+                    <path d="M 517.97 1168.78 507.6 1203.6 502.51 1237.2 497.06 1237.2 497.34 1424.17 500.64 1443.54 504.59 1445.89 503.54 1462.88 509.96 1485.11 519.94 1493.23 503.51 1515.4 499.76 1531.12 488.42 1539.5 476.51 1538.64 466.08 1524.45 443.03 1544.68 432.37 1548.51 409.07 1573.44 400.48 1575.67 379.85 1594.67 345.97 1610.35 334.49 1610.39 340.2 1583.04 343.36 1528.66 352.4 1513.76 355.24 1490.59 343.73 1472.48 339.89 1449.31 348.84 1420.74 352.4 1391.98 389.29 1335.28 390.28 1314.12 396.36 1291.22 405.66 1288.86 445.98 1265.96 454.97 1257.73 456.81 1257.28 455.05 1242.98 455.02 1241.86 454.08 1240.4 453.74 1240.11 452.69 1238.88 453.06 1237.91 453.77 1235.04 456.47 1234.26    458.15 1232.99  462.41 1227.26 462.58 1226.62 462.53 1225.39 462.75 1224.5 466.96 1220.44 467.76 1217.34 471.88 1213.4 474.75 1210.34 474.52 1163.89 517.97 1168.78 Z" data-lgu="Muntinlupa"/>
                     <path d="M 172.52 457.71 184.51 500.77 189.91 500.07 192.24 518.43 187.27 518.54 180.85 549.5 165.39 551.06 168.63 534.65 164.48 533.62 158.28 549.14 148.96 551.21 137.59 541.89 127.22 543.97 126.19 526.37 110.7 518.09 101.35 504.65 114.83 495.33 102.12 466.13 67.08 419.97 54.57 409.69 44.46 390.82 35.13 381.51 24.79 359.77 1 334.93 11.63 306.73 23.62 304.38 31.3 295.93 40.87 295.73 29.42 308.1 36.75 323.49 59.55 345.28 56.28 361.86 67.59 380.67 79.61 406.34 97.35 429.1 105.36 450.29 110.9 474.43 120.74 489.6 133.07 478.38 143.93 491.49 139.78 496.56 150.41 506.95 168.97 485.01 155.78 470.6 151.86 455.21 172.52 457.71 Z" data-lgu="Navotas"/>
                     <path d="M 257.9 1039.37 261.76 1045.84 246.93 1062.08 237.97 1055.86 239 1043.75 245.22 1038.57 257.9 1039.37 Z M 311.44 1014.62 316.24 1005.27 335.2 1000.8 342.76 1009.41 335.68 1014.51 311.44 1014.62 Z M 311.44 1014.62 302.4 1030.97 311.78 1036.97 315.76 1048.04 333.52 1037.91 339.8 1042.48 371.58 1032.58 381.67 1034.18 394.43 1023.78 414.1 1024.27 421.86 1017.34 437.12 1019.39 441.84 1028.44 449.62 1025.65 479.92 1043.16 482.73 1076.53 474.21 1110.95 474.52 1163.89 474.75 1210.34 471.88 1213.4 467.76 1217.34 466.96 1220.44 462.75 1224.5 462.53 1225.39 462.58 1226.62 462.41 1227.26 458.15 1232.99 456.47 1234.26 453.77 1235.04 453.06 1237.91 452.69 1238.88 453.74 1240.11 454.08 1240.4 455.02 1241.86 455.05 1242.98 456.81 1257.28 454.97 1257.73 445.98 1265.96 405.66 1288.86 396.36 1291.22 395.88 1285.85 380.13 1286.78 365.58 1278.18 366.09 1262.87 356.72 1246.81 356.18 1236.16 346.28 1231.32 336.74 1218.09 318.01 1212.02 313.03 1203.71 311.67 1187.36 313.94 1164.93 299.05 1147.83 298.14 1146.86 298.03 1146.31 296.09 1142.99 295.38 1140.68 295.13 1139.41 294.67 1138.18 294.42 1137.74 292.6 1136.73 290.69 1137.25 289.5 1136.21 288.33 1134.87 287 1135.28 285.89 1134.87 284.9 1134.12 284.44 1133.49 283.22 1133.08 281.85 1132.93 280.63 1130.62 274.35 1128.02 273.33 1126.53 273.36 1124.92 276.91 1122.84 274.38 1119.6 275.26 1118.59 275.55 1117.51 272.56 1113.38 271.17 1109.95 269.43 1110.99 267.3 1111.44 267.16 1109.5 267.36 1106.78 266.14 1105.81 265.03 1102.95 264.32 1102.2 263.72 1101.45 262.27 1100.67 261.05 1100.9 258.58 1100.56 256.79 1102.05 255.08 1101.64 249.71 1098.1 244.54 1091.29 238.74 1088.27 237.46 1087.88 243.86 1080 255.93 1075.38 264.6 1054.56 267.36 1039.65 245.96 1034 216.4 1022.48 212.45 1016.82 230.67 985.79 250.34 993.05 251.42 983.74 232.77 981.67 228.42 937.43 228.62 923.95 282.42 917.58 301.81 918.55 305.67 928.05 301.04 939.19 304.62 967.84 298.57 990.56 305.81 1000.32 302.57 1010.04 311.44 1014.62 Z" fill-rule="evenodd" data-lgu="Parañaque"/>
                     <path d="M 311.44 1014.62 335.68 1014.51 342.76 1009.41 335.2 1000.8 316.24 1005.27 311.44 1014.62 302.57 1010.04 305.81 1000.32 298.57 990.56 304.62 967.84 301.04 939.19 305.67 928.05 301.81 918.55 282.42 917.58 228.62 923.95 228.65 896.82 239 888.53 239 878.19 232.35 865.8 227.6 839.91 230.67 833.69 253.49 825.42 250.34 807.02 251.53 809.36 256.67 820.95 264.77 820.88 276.34 817.3 275.83 815.62 294.64 807.62 298.08 812.57 303.91 836.78 311.36 847.51 329.69 855.11 338.04 863.79 337.93 889.98 352.59 895.04 353.73 916.77 358.34 927.45 365.98 929.95 388.63 927.42 437.12 1019.39 421.86 1017.34 414.1 1024.27 394.43 1023.78 381.67 1034.18 371.58 1032.58 339.8 1042.48 333.52 1037.91 315.76 1048.04 311.78 1036.97 302.4 1030.97 311.44 1014.62 Z" data-lgu="Pasay"/>
@@ -1108,6 +1165,7 @@
             </header>
             <div class="split__main prose">
               <p>The main basis for the class suspension data are the Rappler pages that contain lists of links of LGU class suspensions in Metro Manila from 2022 - September 2026. The links to posts were inspected to record the date and time of announcement. The PAGASA warnings are from PAGASA’s official Twitter/X account. The weather data is from a WeatherAPI created by Open-Meteo that contains weather data such as wind speed, temperature, wind gusts, and precipitation.</p>
+              <a class="cta" href="https://docs.google.com/spreadsheets/d/1g5JhfhfPzC6OnXOVDf5Yb83SkfQBJKX--fFR4muThjY/edit?usp=sharing" target="_blank" rel="noopener noreferrer">Check Dataset ↗</a>
             </div>
           </div>
 
@@ -1190,7 +1248,7 @@
                       <p>The pictures below show the LGU announcement latency with respect to the PAGASA warning announcements for each heavy rainfall warning category.</p>
                     </div>
                     <div class="meth-img-slot">
-                      <img src="./assets/RQ2_Plot.png" alt="Box-and-whiskers plot of LGU announcement times" />
+                      <img src="./assets/RQ2_NEW.png" alt="Box-and-whiskers plot of LGU announcement times" />
                     </div>
                     <div class="meth-img-slot">
                       <img src="./assets/hyp2.avif" alt="Kruskal-Wallis hypothesis test table" />
@@ -1207,6 +1265,9 @@
                     <div class="meth-body__copy">
                       <p>We also want to know if localized weather conditions affect announcement latency. We tested three metrics from our 48-hour extraction window against our 06:00 AM commuter baseline: 24-hour antecedent rainfall, maximum sustained wind, and peak wind gusts. Because the announcement times are heavily skewed and fail normality, we used Spearman’s Rank Correlation to test for monotonic relationships. The Spearman’s Rho is a value from the range [-1, 1] that determines the strength and nature of the two variables’ correlation. The sign indicates the correlation (whether positive or negative) and the number determines the strength; larger values indicate stronger correlation while 0 indicates no correlation. If the p-value for the relationship of a metric with announcement time is greater than 0.05, the metric has no significant correlation with LGU announcement latency.</p>
                       <p>The pictures below show the individual relationships of the three variables with announcement times:</p>
+                    </div>
+                    <div class="meth-img-slot">
+                      <img src="./assets/RQ3_Plot.png" alt="Box-and-whiskers plot of LGU announcement times" />
                     </div>
                     <div class="meth-img-slot">
                       <img src="./assets/hyp3.avif" alt="Spearman correlation plots for rainfall, wind speed, and wind gusts" />
@@ -1258,7 +1319,7 @@
           </div>
 
           <div class="implication-box">
-            <h3 class="h4">Implications</h3>
+            <h3 class="h4">Implications </h3>
             <p>Discretionary local suspension rules assume mayors will use local conditions to act early, yet our findings show decisions rely heavily on national bureaucratic warning escalations rather than leading rainfall data. Because Metro Manila functions as a single interconnected transit network, fragmented or post-6:00 AM calls directly expose cross-city students and workers to flood hazards.</p>
           </div>
         </div>
@@ -1811,7 +1872,7 @@
       select:      $('#event-select'),
       banner:      $('#data-banner'),
       pane:        $('#map-pane'),
-      tooltip:     $('#map-tooltip'),
+      tooltip:     $('#ncr-map'),
       svg:         $('#ncr-map'),
       placeholder: $('#map-placeholder'),
       list:        $('#lgu-list'),
@@ -1994,6 +2055,40 @@
     }
 
     init();
+  })();
+
+  (() => {
+    'use strict';
+
+    const nav = document.querySelector('.nav');
+    const navToggle = document.querySelector('.nav__toggle');
+    const navLinks = document.querySelectorAll('.nav__list .nav__link');
+
+    if (nav && navToggle) {
+      const setMenuOpen = (open) => {
+        nav.classList.toggle('is-open', open);
+        navToggle.setAttribute('aria-expanded', String(open));
+        navToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      };
+
+      navToggle.addEventListener('click', () => {
+        setMenuOpen(!nav.classList.contains('is-open'));
+      });
+
+      navLinks.forEach((link) => link.addEventListener('click', () => setMenuOpen(false)));
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setMenuOpen(false);
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!nav.contains(event.target)) setMenuOpen(false);
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 639) setMenuOpen(false);
+      });
+    }
   })();
 </script>
 </body>
