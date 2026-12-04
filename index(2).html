@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SUSPENDIDO: Comparing the Timing of Weather-Related Class Suspension Announcements Among Metro Manila LGUs</title>
+  <meta name="description" content="Comparing the timing of weather-related class suspension announcements across all 17 Metro Manila LGUs from 2022 to 2026." />
+  <meta name="theme-color" content="#EDF2F6" />
+
+  <!-- FONTS: Anton (display) · Liter (body) · Rubik (labels, data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Liter&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+
+  <style>
+    /* =====================================================================
+       0. CONTENTS
+          1 Tokens · 2 Base · 3 Navbar · 4 Editorial frame (rails + dividers)
+          5 Typography · 6 Layout primitives · 7 Sections · 8 Explorer
+          9 Findings & Accordions · 10 Dark Section Theme · 11 Responsive
+       ===================================================================== */
+
+    /* =====================================================================
+       1. TOKENS
+       ===================================================================== */
+    :root {
+      /* Core Rainy Palette */
+      --bg-surface: #EDF2F6;
+      --text-ink: #0E1721;
+      --accent-blue: #0066DB;
+
+      /* Subtle Warnings (Foreground / Accents) */
+      --warn-yellow: #C99A2E;
+      --warn-orange: #D46A34;
+      --warn-red: #B8333A;
+
+      /* Subtle Warnings (Soft Banner Fills) */
+      --warn-yellow-bg: #F5EED8;
+      --warn-orange-bg: #F6E4D9;
+      --warn-red-bg: #F5DCDD;
+
+      /* Semantic data colours (all drawn from the palette above) */
+      --c-prevent: var(--accent-blue);   /* offset_hrs <  0  (before 06:00 AM) */
+      --c-react:   var(--warn-red);      /* offset_hrs >= 0  (after 06:00 AM)  */
+      --c-none:    color-mix(in srgb, var(--text-ink) 22%, var(--bg-surface)); /* no suspension */
+      --muted:     color-mix(in srgb, var(--text-ink) 70%, var(--bg-surface)); /* secondary text */
+
+      /* Lines: the accent colour at reduced opacity */
+      --line:      color-mix(in srgb, var(--accent-blue) 38%, transparent);
+      --line-soft: color-mix(in srgb, var(--accent-blue) 18%, transparent);
+
+      /* Fonts */
+      --font-display: 'Anton', 'Impact', sans-serif;
+      --font-body:    'Liter', system-ui, sans-serif;
+      --font-label:   'Rubik', system-ui, sans-serif;
+
+      /* Spacing scale (use these, not ad-hoc margins) */
+      --s-1: 0.5rem;
+      --s-2: 1rem;
+      --s-3: 1.5rem;
+      --s-4: 2.5rem;
+      --s-5: 4rem;
+      --s-6: 6rem;
+
+      /* Layout */
+      --wrap: min(88vw, 90rem);   /* main wrapper: ~88% of the viewport */
+      --rail: 3.5rem;             /* width of each side rail */
+      --pad-x: var(--s-5);        /* horizontal padding inside the content column */
+      --nav-h: 3.75rem;
+    }
+
+    /* =====================================================================
+       2. BASE
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg-surface);
+      color: var(--text-ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, h5, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+    ul, ol { padding: 0; list-style: none; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    strong { font-family: var(--font-label); font-weight: 600; }
+    ::selection { background: var(--accent-blue); color: var(--bg-surface); }
+    :focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 2px; }
+    .hidden { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    /* =====================================================================
+       3. NAVBAR — full width, evenly distributed, one thin divider
+       ===================================================================== */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav__list { display: flex; }
+    .nav__list li { flex: 1 1 0; min-width: 0; }
+    .nav__link {
+      display: block;
+      padding: 1.25rem 0.25rem;
+      text-align: center;
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .nav__link:hover { color: var(--accent-blue); }
+
+    /* Reading progress: a 2px accent line that sits on the navbar divider */
+    .progress {
+      position: absolute; left: 0; bottom: -1px;
+      width: 100%; height: 2px;
+      background: var(--accent-blue);
+      transform-origin: left; transform: scaleX(var(--p, 0));
+    }
+
+    /* =====================================================================
+       4. EDITORIAL FRAME
+          Every .sec-band spans full viewport width so dark sections extend
+          edge-to-edge while the inner .sec grid keeps continuous rails.
+       ===================================================================== */
+    .sec-band {
+      width: 100%;
+      background: var(--bg-surface);
+      color: var(--text-ink);
+      border-bottom: 1px solid var(--line);
+    }
+    .sec {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
+      width: var(--wrap);
+      margin-inline: auto;
+    }
+    .rail { display: flex; align-items: center; justify-content: center; min-width: 0; }
+    .rail--l { border-right: 1px solid var(--line); }
+    .rail--r { border-left: 1px solid var(--line); }
+    .rail span {
+      writing-mode: vertical-rl;
+      white-space: nowrap;
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .rail--l span { transform: rotate(180deg); }
+
+    .sec__body { min-width: 0; padding: var(--s-5) var(--pad-x); }
+    .sec__body > * + * { margin-top: var(--s-4); }
+    .sec__body--hero { padding: var(--s-6) var(--pad-x); }
+    .sec__body--compact { padding: var(--s-4) var(--pad-x); }
+    .sec__body--flush { padding: 0; }
+    .sec__body--flush > * + * { margin-top: 0; }
+
+    /* =====================================================================
+       5. TYPOGRAPHY
+       ===================================================================== */
+    .h1, .h2, .h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      text-transform: uppercase;
+    }
+    .h1__a { display: block; font-size: clamp(3.5rem, 10.5vw, 8.5rem); line-height: 0.96; }
+    .h1__b { display: block; margin-top: var(--s-3); font-size: clamp(1.35rem, 2.6vw, 2.2rem); line-height: 1.2; max-width: 58rem; margin-inline: auto; }
+    .h2 { font-size: clamp(1.85rem, 3.2vw, 2.75rem); line-height: 1.08; }
+    .h3 { font-size: clamp(1.5rem, 2.4vw, 2.15rem); line-height: 1.1; }
+    .h4 { font-family: var(--font-label); font-weight: 600; font-size: 1.0625rem; line-height: 1.3; }
+
+    .eyebrow {
+      font-family: var(--font-label); font-weight: 500;
+      font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--accent-blue);
+    }
+    .meta {
+      font-family: var(--font-label); font-weight: 500;
+      font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .num { font-family: var(--font-label); font-variant-numeric: tabular-nums; }
+    .lead { font-size: 1.125rem; }
+    .prose { max-width: none; width: 100%; }
+    .prose p + p { margin-top: var(--s-2); }
+    .t-prevent { color: var(--c-prevent); }
+    .t-react   { color: var(--c-react); }
+    .t-orange  { color: var(--warn-orange); }
+
+    /* =====================================================================
+       6. LAYOUT PRIMITIVES
+       ===================================================================== */
+    .split { display: flex; flex-direction: column; gap: var(--s-3); }
+    .split__head { display: flex; flex-direction: column; gap: 0.35rem; }
+    .split__main { width: 100%; }
+
+    /* Columns separated by hairlines */
+    .cols { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); border-top: 1px solid var(--line); }
+    .cols > * { padding: var(--s-3) var(--s-3) var(--s-3) 0; }
+    .cols > * + * { padding-left: var(--s-3); border-left: 1px solid var(--line-soft); }
+    .cols--2 { --n: 2; }
+    .cols--4 { --n: 4; }
+    .cols__n { font-family: var(--font-display); font-size: 2.5rem; line-height: 1; color: var(--accent-blue); margin-bottom: var(--s-2); }
+    .cols .h4 { margin-bottom: var(--s-1); }
+
+    /* Stat read-outs */
+    .stats { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
+    .stat { padding: var(--s-2) var(--s-2) 0 0; }
+    .stat + .stat { padding-left: var(--s-2); border-left: 1px solid var(--line-soft); }
+    .stat__v { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1; }
+    .stat__v--sm { font-family: var(--font-label); font-weight: 600; font-size: 1.125rem; line-height: 1.3; }
+    .stat__l { display: block; margin-top: var(--s-1); }
+
+    /* Colour key */
+    .key-list { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
+    .key { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .key i { width: 0.625rem; height: 0.625rem; background: var(--c); }
+
+    /* Flat tags & links */
+    .tag { display: inline-block; padding: 0.1rem 0.6rem; border: 1px solid var(--line); }
+    .link { font-family: var(--font-label); font-weight: 500; font-size: 0.8125rem; text-underline-offset: 0.25em; }
+    .link:hover { color: var(--accent-blue); }
+
+    /* =====================================================================
+       7. SECTIONS
+       ===================================================================== */
+    .hero-band {
+      position: relative;
+      overflow: hidden;
+    }
+    #hero-rain-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+    .hero__title-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: var(--s-3);
+      min-height: 28rem;
+      padding-block: var(--s-3);
+    }
+    .hero__title-wrap {
+      width: 100%;
+      text-align: center;
+    }
+    .hero__cta-wrap {
+      margin-top: var(--s-3);
+    }
+
+    /* Brief / Overview blocks */
+    .brief-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+    }
+    .brief-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .brief-block + .brief-block {
+      padding-top: var(--s-4);
+      border-top: 1px solid var(--line-soft);
+    }
+    .brief-block__title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+    }
+    .brief-quote {
+      padding: var(--s-2) var(--s-3);
+      border-left: 3px solid var(--warn-orange);
+      background: color-mix(in srgb, var(--warn-orange) 10%, transparent);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+      letter-spacing: 0.02em;
+      color: var(--text-ink);
+    }
+    .brief-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--s-4);
+      align-items: start;
+    }
+    .brief-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .brief-media {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+    }
+    .brief-placeholder {
+      width: 100%;
+      min-height: 13rem;
+      border: 1px dashed var(--line);
+      background: color-mix(in srgb, var(--accent-blue) 6%, transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: var(--s-3);
+      text-align: center;
+    }
+    .brief-ref {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    .brief-ref a {
+      color: var(--accent-blue);
+      text-underline-offset: 0.25em;
+    }
+
+    .cta {
+      display: inline-block; padding: 0.875rem 1.5rem;
+      background: var(--accent-blue); color: var(--bg-surface);
+      font-family: var(--font-label); font-weight: 700; font-size: 0.8125rem;
+      letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .cta:hover { background: var(--text-ink); color: var(--bg-surface); }
+
+    /* Hypothesis pairs block */
+    .hyp-pairs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+    }
+    .hyp-pair {
+      padding: var(--s-3) var(--s-3) var(--s-3) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .hyp-pair + .hyp-pair {
+      padding-left: var(--s-3);
+      border-left: 1px solid var(--line-soft);
+    }
+    .hyp-row {
+      display: grid;
+      grid-template-columns: 3.25rem minmax(0, 1fr);
+      gap: var(--s-1);
+      align-items: baseline;
+    }
+    .hyp-code {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.875rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* Implications single block inside Data Interpretation */
+    .implication-box {
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--line);
+      width: 100%;
+    }
+    .implication-box .h4 {
+      margin-bottom: var(--s-1);
+    }
+
+    /* Dedicated Conclusion Closing Statement Section */
+    .conclusion-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: var(--s-3);
+      max-width: 56rem;
+      margin-inline: auto;
+      padding-block: var(--s-2);
+    }
+    .conclusion-stage__lead {
+      font-family: var(--font-body);
+      font-size: clamp(1.2rem, 2vw, 1.5rem);
+      line-height: 1.6;
+      color: var(--text-ink);
+    }
+    .conclusion-stage__note {
+      padding-top: var(--s-2);
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 48rem;
+    }
+
+    /* Machine Learning two-column split with placeholder image */
+    .ml-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--s-4);
+      align-items: start;
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--line);
+    }
+    .ml-grid__copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-3);
+    }
+    .ml-img-slot {
+      width: 100%;
+      min-height: 16rem;
+      border: 1px dashed var(--line);
+      background: color-mix(in srgb, var(--accent-blue) 5%, transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: var(--s-3);
+      text-align: center;
+    }
+    .ml-img-slot img {
+      width: 100%;
+      height: auto;
+    }
+
+    /* Team */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-3);
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--line);
+    }
+    .person {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .person__photo {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--accent-blue) 6%, var(--bg-surface));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      margin-bottom: var(--s-2);
+      overflow: hidden;
+    }
+    .person__photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .person .h4 {
+      margin-bottom: 0.35rem;
+    }
+    .person__desc {
+      font-size: 0.9375rem;
+      color: var(--muted);
+      margin-bottom: var(--s-2);
+    }
+    .person__email {
+      margin-top: auto;
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 0.8125rem;
+      color: var(--accent-blue);
+      text-underline-offset: 0.25em;
+      word-break: break-all;
+    }
+    .person__email:hover { color: var(--text-ink); }
+
+    /* Footer */
+    .foot { padding: var(--s-3) var(--pad-x); }
+    .foot p + p { margin-top: 0.25rem; }
+
+    /* =====================================================================
+       8. CASE EXPLORER
+       ===================================================================== */
+    .explorer { border-top: 1px solid var(--line); }
+    .explorer__bar {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-3);
+      padding: var(--s-3) 0;
+    }
+    .field { flex: 1 1 18rem; max-width: 34rem; }
+    .field label { display: block; margin-bottom: var(--s-1); }
+    .select {
+      width: 100%; padding: 0.75rem; border: 1px solid var(--text-ink); border-radius: 0;
+      background: var(--bg-surface); font-family: var(--font-label); font-weight: 500; font-size: 0.9375rem;
+    }
+    .banner {
+      margin-bottom: var(--s-2); padding: 0.75rem 1rem;
+      background: var(--warn-yellow-bg); border: 1px solid var(--warn-yellow);
+      font-family: var(--font-label); font-size: 0.75rem; line-height: 1.5;
+    }
+    .explorer__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .explorer__map { position: relative; min-height: 26rem; padding: var(--s-2) var(--s-3) var(--s-2) 0; border-right: 1px solid var(--line-soft); }
+    .explorer__side { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-2) 0 var(--s-2) var(--s-3); min-width: 0; }
+    .explorer__side > * + * { padding-top: var(--s-2); }
+
+    #ncr-map { width: 100%; height: auto; max-height: 40rem; }
+    #ncr-map [data-lgu] { fill: var(--c-none); stroke: var(--bg-surface); stroke-width: 1.2; cursor: pointer; }
+    #ncr-map [data-lgu]:hover, #ncr-map [data-lgu]:focus-visible { stroke: var(--text-ink); stroke-width: 2; outline: none; }
+    #ncr-map [data-lgu].is-selected { stroke: var(--text-ink); stroke-width: 2.5; }
+    .map-ph rect { fill: none; stroke: var(--line); stroke-dasharray: 6 6; }
+    .map-ph text { fill: var(--muted); font-family: var(--font-label); }
+
+    .tooltip {
+      position: absolute; z-index: 5; pointer-events: none;
+      padding: 0.5rem 0.75rem; background: var(--bg-surface); border: 1px solid var(--text-ink);
+      font-family: var(--font-label); font-size: 0.75rem; line-height: 1.45;
+    }
+
+    .event__title { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 1.5rem; line-height: 1.1; }
+    .event__median { margin-top: var(--s-2); }
+    .details__hint { color: var(--muted); font-size: 0.9375rem; }
+    .details__name { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 1.75rem; line-height: 1.1; }
+    .status { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: var(--s-1); font-family: var(--font-label); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
+    .status i { width: 0.625rem; height: 0.625rem; }
+    .details__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-3); margin-top: var(--s-2); }
+    .details__grid dd { font-family: var(--font-label); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .details__wide { grid-column: 1 / -1; }
+
+    .tier { display: inline-block; padding: 0.1rem 0.6rem; border: 1px solid var(--line); font-family: var(--font-label); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .tier--yellow { background: var(--warn-yellow-bg); border-color: var(--warn-yellow); }
+    .tier--orange { background: var(--warn-orange-bg); border-color: var(--warn-orange); }
+    .tier--red    { background: var(--warn-red-bg);    border-color: var(--warn-red); }
+
+    .lgu-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-3); row-gap: 0.15rem; max-height: 19rem; overflow-y: auto; }
+    .lgu {
+      display: flex; align-items: center; justify-content: space-between; gap: var(--s-1);
+      width: 100%; padding: 0.4rem 0.35rem; background: none; border: 0;
+      text-align: left; font-family: var(--font-label); font-size: 0.8125rem;
+    }
+    .lgu:hover { color: var(--accent-blue); background: color-mix(in srgb, var(--accent-blue) 5%, transparent); }
+    .lgu.is-selected { font-weight: 600; background: color-mix(in srgb, var(--accent-blue) 10%, transparent); color: var(--accent-blue); }
+    .lgu__name { display: flex; align-items: center; gap: 0.5rem; }
+    .chip-dot { display: inline-block; width: 0.625rem; height: 0.625rem; background: var(--c-none); }
+    .chip-offset { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+    /* =====================================================================
+       9. FIGURES & METHODOLOGY ACCORDIONS
+       ===================================================================== */
+    .figure {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .figure-frame {
+      position: relative;
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      background: color-mix(in srgb, var(--accent-blue) 4%, var(--bg-surface));
+    }
+    .figure-frame img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+    }
+    .figure-frame.is-missing {
+      display: flex;
+      width: 100%;
+      min-height: 18rem;
+    }
+    .figure-frame.is-missing img { display: none; }
+    .fallback { display: none; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; padding: var(--s-4); text-align: center; }
+    .figure-frame.is-missing .fallback { display: flex; }
+    .figure figcaption { margin-top: var(--s-2); font-size: 0.9375rem; line-height: 1.6; max-width: 64rem; }
+
+    .meth-list {
+      border-top: 1px solid var(--line);
+    }
+    .meth-item {
+      border-bottom: 1px solid var(--line);
+    }
+    .meth-summary {
+      display: grid;
+      grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.2fr);
+      gap: var(--s-4);
+      align-items: start;
+      padding: var(--s-3) 0;
+      cursor: pointer;
+      list-style: none;
+    }
+    .meth-summary::-webkit-details-marker { display: none; }
+    .meth-summary__head {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .meth-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.35rem;
+      height: 1.35rem;
+      border: 1px solid var(--line);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: var(--accent-blue);
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+    .meth-item[open] .meth-chevron {
+      background: var(--accent-blue);
+      color: var(--bg-surface);
+      transform: rotate(90deg);
+    }
+    .meth-summary:hover .h4 {
+      color: var(--accent-blue);
+    }
+    .meth-summary__text {
+      font-size: 0.96875rem;
+      line-height: 1.6;
+    }
+    .meth-body {
+      padding: var(--s-2) 0 var(--s-3) 2rem;
+      border-top: 1px dashed var(--line-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .meth-subblock {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .meth-subblock + .meth-subblock {
+      margin-top: var(--s-1);
+      padding-top: var(--s-2);
+      border-top: 1px dashed var(--line-soft);
+    }
+    .meth-subhead {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      line-height: 1.25;
+      margin: 0;
+    }
+    .meth-subhead--lg {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      line-height: 1.15;
+      margin: 0;
+    }
+    .meth-body__copy {
+      color: var(--text-ink);
+      font-size: 0.95rem;
+      line-height: 1.68;
+      max-width: 68rem;
+    }
+    .meth-body__copy p + p {
+      margin-top: 0.85rem;
+    }
+    .meth-img-slot {
+      width: 100%;
+      max-width: 44rem;
+      margin: var(--s-2) auto;
+      min-height: 12rem;
+      border: 1px dashed var(--line);
+      background: color-mix(in srgb, var(--accent-blue) 5%, transparent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: var(--s-3);
+      text-align: center;
+    }
+    .meth-img-slot img {
+      display: block;
+      margin-inline: auto;
+      width: 100%;
+      height: auto;
+    }
+
+    /* =====================================================================
+       10. DARK SECTION BANDS
+       ===================================================================== */
+    .sec-band--dark {
+      --bg-surface: #0B1118;
+      --text-ink: #EDF2F6;
+      --accent-blue: #4DA3FF;
+      --c-prevent: #4DA3FF;
+      --c-react: #F0646B;
+      --c-none: #2B3948;
+      --muted: #9FB0C2;
+      --line: rgba(237, 242, 246, 0.22);
+      --line-soft: rgba(237, 242, 246, 0.11);
+      background: var(--bg-surface);
+      color: var(--text-ink);
+    }
+    .sec-band--black {
+      --bg-surface: #000000;
+      --text-ink: #EDF2F6;
+      --accent-blue: #4DA3FF;
+      --muted: #9FB0C2;
+      --line: rgba(237, 242, 246, 0.2);
+      --line-soft: rgba(237, 242, 246, 0.1);
+      background: #000000;
+      color: var(--text-ink);
+    }
+    .sec-band--dark .cta,
+    .sec-band--black .cta {
+      background: var(--accent-blue);
+      color: #0B1118;
+    }
+    .sec-band--dark .cta:hover,
+    .sec-band--black .cta:hover {
+      background: #EDF2F6;
+      color: #0B1118;
+    }
+    .sec-band--dark .meth-item[open] .meth-chevron {
+      background: var(--accent-blue);
+      color: #0B1118;
+    }
+
+    /* =====================================================================
+       11. RESPONSIVE
+       ===================================================================== */
+    @media (max-width: 1099px) {
+      .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 1023px) {
+      :root { --rail: 2.5rem; --pad-x: var(--s-4); --wrap: 92vw; }
+    }
+
+    @media (max-width: 899px) {
+      .cols, .hyp-pairs, .ml-grid, .brief-split { --n: 1; grid-template-columns: 1fr; gap: var(--s-3); }
+      .cols > * + *, .hyp-pair + .hyp-pair {
+        padding-left: 0; border-left: 0; border-top: 1px solid var(--line-soft);
+      }
+      .meth-summary { grid-template-columns: 1fr; gap: var(--s-2); }
+      .explorer__grid { grid-template-columns: 1fr; }
+      .explorer__map { padding-right: 0; border-right: 0; }
+      .explorer__side { padding-left: 0; }
+    }
+
+    @media (max-width: 639px) {
+      :root { --rail: 0.75rem; --pad-x: var(--s-2); --wrap: 94vw; --nav-h: 3.25rem;
+              --s-4: 1.75rem; --s-5: 2.75rem; --s-6: 4rem; }
+      .rail span { display: none; }
+      .team-grid { grid-template-columns: 1fr; }
+      .nav__link { padding: 1rem 0; font-size: 0.6875rem; letter-spacing: 0.04em; }
+      .meth-body { padding-left: 0; }
+      .lgu-list { grid-template-columns: 1fr; }
+      .stats { --n: 1; }
+      .stats[data-keep-cols] { --n: 3; }
+      .stat + .stat { padding-left: 0; border-left: 0; border-top: 1px solid var(--line-soft); margin-top: var(--s-2); padding-top: var(--s-2); }
+      .stats[data-keep-cols] .stat + .stat { padding-left: var(--s-1); border-left: 1px solid var(--line-soft); border-top: 0; margin-top: 0; padding-top: var(--s-2); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =====================================================================
+       NAVBAR
+       ===================================================================== -->
+  <nav class="nav" aria-label="Primary">
+    <ul class="nav__list">
+      <li><a class="nav__link" href="#nutshell">Overview</a></li>
+      <li><a class="nav__link" href="#rqs">Questions</a></li>
+      <li><a class="nav__link" href="#explorer">Explorer</a></li>
+      <li><a class="nav__link" href="#methodology">Method</a></li>
+      <li><a class="nav__link" href="#interpretation">Findings</a></li>
+      <li><a class="nav__link" href="#conclusion">Conclusion</a></li>
+      <li><a class="nav__link" href="#recommendations">Actions</a></li>
+      <li><a class="nav__link" href="#ml">ML Model</a></li>
+      <li><a class="nav__link" href="#about">About Us</a></li>
+    </ul>
+    <div id="progress" class="progress" aria-hidden="true"></div>
+  </nav>
+
+  <main>
+
+    <!-- =====================================================================
+         SECTION 1A. HERO TITLE + CTA (WITH RAINFALL CANVAS BACKGROUND)
+         ===================================================================== -->
+    <div id="hero-rain-stage" class="sec-band sec-band--black hero-band">
+      <canvas id="hero-rain-canvas" aria-hidden="true"></canvas>
+      <section id="hero" class="sec" aria-labelledby="hero-title">
+        <div class="rail rail--l" aria-hidden="true"><span>CS132 · ED TPakLong</span></div>
+        <div class="sec__body sec__body--hero">
+          <div class="hero__title-stage">
+            <p class="eyebrow">Group ED TPakLong</p>
+
+            <h1 id="hero-title" class="h1 hero__title-wrap">
+              <span class="h1__a">SUSPENDIDO</span>
+              <span class="h1__b">Comparing the Timing of Weather-Related Class Suspension Announcements Among Metro Manila LGUs</span>
+            </h1>
+
+            <div class="hero__cta-wrap">
+              <a class="cta" href="#nutshell">Explore the Data ↓</a>
+            </div>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>01 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 1B. BRIEF SECTION
+         ===================================================================== -->
+    <div class="sec-band sec-band--dark">
+      <section id="intro" class="sec" aria-label="Project Brief">
+        <div class="rail rail--l" aria-hidden="true"><span>OVERVIEW</span></div>
+        <div class="sec__body sec__body--compact">
+          <div class="brief-stack">
+
+            <!-- 1. Project Overview -->
+            <div class="brief-block">
+              <p class="conclusion-stage__lead">Our project examines class suspension decisions across Metro Manila's 17 LGUs from 2022 to 2026, using suspension records, PAGASA advisories, and Open-Meteo weather data to evaluate how local governments respond to severe weather.</p>
+            </div>
+
+            <!-- 2. The Problem -->
+            <div class="brief-block">
+              <h2 class="brief-block__title">Problem</h2>
+              <div class="brief-split">
+                <div class="brief-copy prose">
+                  <blockquote class="brief-quote">"NO ORANGE WARNING, NO SUSPENSION."</blockquote>
+                  <p>Never mind the heavy rain. Never mind the neighboring LGUs. The warning hasn't arrived.</p>
+                  <p>Inconsistent suspension decisions leave students and commuters stranded, raising questions about why some LGUs act sooner while others continue waiting despite worsening weather conditions.</p>
+                </div>
+                <div class="brief-media">
+                  <div class="brief-placeholder" role="img" aria-label="Image illustrating stranded commuters or delayed suspension announcements during heavy rain">
+                    <img src="./assets/prob2.png" alt="Stranded commuters during delayed class suspension">
+                  </div>
+                  <p class="brief-ref">ABS-CBN News: <a href="https://www.abs-cbn.com/news/nation/2026/12/4/pnp-vows-impartiality-amid-pro-and-anti-duterte-rallies-1251" target="_blank" rel="noopener noreferrer">Students frustrated by last-minute class suspension</a></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Significance -->
+            <div class="brief-block">
+              <h2 class="brief-block__title">Significance</h2>
+              <p class="prose">This study evaluates whether LGUs make timely, evidence-based suspension decisions, highlighting the importance of prioritizing public safety over delayed responses.</p>
+            </div>
+
+            <!-- 4. SDG 11 — Sustainable Cities and Communities -->
+            <div class="brief-block">
+              <h2 class="brief-block__title">Target SDG</h2>
+              <div class="brief-split">
+                <div class="brief-copy prose">
+                  <p>Our project supports SDG 11 by promoting safer, more resilient communities through timely weather responses and better-informed local government decisions. It particularly aligns with Target 11.5, which aims to reduce disaster-related impacts on people and communities.</p>
+                </div>
+                <div class="brief-media">
+                  <div class="brief-placeholder" role="img" aria-label="SDG 11 Sustainable Cities and Communities and Target 11.5">
+                    <img src="./assets/sdg11.png" alt="SDG 11 Sustainable Cities and Communities">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>02 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 2. NUTSHELL PLOT
+         ===================================================================== -->
+    <div class="sec-band">
+      <section id="nutshell" class="sec" aria-labelledby="nutshell-h">
+        <div class="rail rail--l" aria-hidden="true"><span>Nutshell Plot</span></div>
+        <div class="sec__body">
+          <div class="split">
+            <header class="split__head">
+              <h2 id="nutshell-h" class="h2">Metro Manila Class Suspensions vs. Antecedent Rainfall &amp; Warnings</h2>
+            </header>
+
+            <div class="split__main">
+              <figure class="figure">
+                <div class="figure-frame">
+                  <img src="./assets/nutshell.png" alt="Metro Manila Class Suspensions vs. Antecedent Rainfall and Warnings" />
+                  <div class="fallback meta">
+                    <span>Plot Image Placeholder</span>
+                    <span class="img-path">./assets/nutshell.png</span>
+                  </div>
+                </div>
+                <figcaption>
+                  <strong>Metro Manila Class Suspensions vs. Antecedent Rainfall &amp; Warnings.</strong> Overview of LGU announcement offsets relative to the 6:00 a.m. benchmark across 24-hour antecedent rainfall amounts, categorized by active PAGASA Heavy Rainfall Warning (HRW) levels. Most declarations cluster in the preventive window (&lt; 06:00 AM) under moderate to severe warning triggers.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>03 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 3. RQs + HYPOTHESES
+         ===================================================================== -->
+    <div class="sec-band sec-band--dark">
+      <section id="rqs" class="sec" aria-labelledby="rqs-h">
+        <div class="rail rail--l" aria-hidden="true"><span>RQs &amp; Hypotheses</span></div>
+        <div class="sec__body">
+          <div class="split">
+            <header class="split__head">
+              <h2 id="rqs-h" class="h2">Research Questions</h2>
+            </header>
+
+            <div class="cols">
+              <article>
+                <p class="cols__n">RQ1</p>
+                <h3 class="h4">Announcement Distribution</h3>
+                <p>How are suspension announcement times distributed across Metro Manila LGUs relative to the 6.00 a.m.?</p>
+              </article>
+              <article>
+                <p class="cols__n">RQ2</p>
+                <h3 class="h4">PAGASA Warning Severity</h3>
+                <p>Does the severity of the PAGASA warning level at suspended time affect LGU announcement latency?</p>
+              </article>
+              <article>
+                <p class="cols__n">RQ3</p>
+                <h3 class="h4">Localized Weather Factors</h3>
+                <p>Are localized rainfall, wind speed, and wind gusts significantly associated with LGU announcement latency?</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="split">
+            <header class="split__head">
+              <h3 class="h3">Hypotheses</h3>
+            </header>
+
+            <div class="hyp-pairs">
+              <article class="hyp-pair">
+                <p class="meta">RQ2 Warning Levels</p>
+                <div class="hyp-row">
+                  <span class="hyp-code meta">H<sub>O1</sub></span>
+                  <p>There is no significant difference in LGU announcement latency across PAGASA warning levels.</p>
+                </div>
+                <div class="hyp-row">
+                  <span class="hyp-code t-prevent">H<sub>A1</sub></span>
+                  <p>LGU announcement latency differs significantly across PAGASA warning levels.</p>
+                </div>
+              </article>
+
+              <article class="hyp-pair">
+                <p class="meta">RQ3 Localized Weather</p>
+                <div class="hyp-row">
+                  <span class="hyp-code meta">H<sub>O2</sub></span>
+                  <p>There is no significant correlation between localized rainfall, wind speed, wind gusts against LGU announcement latency.</p>
+                </div>
+                <div class="hyp-row">
+                  <span class="hyp-code t-prevent">H<sub>A2</sub></span>
+                  <p>There is a significant correlation between localized rainfall, wind speed, wind gusts, and LGU announcement latency.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>04 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 4. INTERACTIVE CASE EXPLORER (NCR Commuter Map)
+         ===================================================================== -->
+    <div class="sec-band">
+      <section id="explorer" class="sec" aria-labelledby="exp-h">
+        <div class="rail rail--l" aria-hidden="true"><span>Case Explorer</span></div>
+        <div class="sec__body">
+          <div class="split">
+            <header class="split__head">
+              <h2 id="exp-h" class="h2">One storm. Seventeen decisions.</h2>
+            </header>
+            <div class="split__main prose">
+              <p class="lead">Pick a weather event and see which LGUs called it before the 06:00 AM commute—and which didn't.</p>
+            </div>
+          </div>
+
+          <div class="explorer">
+            <div class="explorer__bar">
+              <div class="field">
+                <label for="event-select" class="meta">Select event</label>
+                <select id="event-select" class="select"><option>Loading events…</option></select>
+              </div>
+              <ul id="legend" class="key-list meta" aria-label="Map legend">
+                <li class="key" style="--c: var(--c-prevent)"><i></i>Preventive (&lt; 0 h)</li>
+                <li class="key" style="--c: var(--c-react)"><i></i>Reactive (≥ 0 h)</li>
+                <li class="key" style="--c: var(--c-none)"><i></i>No suspension</li>
+              </ul>
+            </div>
+
+            <p id="data-banner" class="banner hidden"></p>
+
+            <div class="explorer__grid">
+              <div id="map-pane" class="explorer__map">
+                <div id="map-tooltip" role="tooltip" class="tooltip hidden"></div>
+
+                <svg id="ncr-map" viewBox="0 0 800 1611" role="img"
+                     aria-label="Map of Metro Manila's 17 local government units, colored by class suspension timing">
+                  <g id="ncr-lgu-layer">
+                    <path d="M 401.08 347.22 379.85 364.58 365.27 365.29 365.38 382.28 352.59 386.11 344.89 394.12 347.08 404.03 328.01 407.98 314.28 422.09 305.1 423.99 300.24 433.94 298 464.11 285.86 483.19 282.51 482.03 276.82 502.26 272.36 502.15 262.93 527.59 269.26 543.54 242.18 534.78 223.96 533 216.8 536.16 221.12 546.59 200.91 547.75 197.93 551.36 180.85 549.5 187.27 518.54 192.24 518.43 189.91 500.07 184.51 500.77 172.52 457.71 184.74 446.83 209.64 442.06 228.14 449.03 250.51 442.51 267.36 434.61 283.7 423.14 301.52 420.01 305.16 366.67 323.43 357.95 348.76 375.9 360.24 368.08 359.5 352.88 369.62 343.08 392.5 348.64 401.08 347.22 Z M 696.71 87.39 675.85 111.53 667.07 117.27 651.58 119.83 645.44 137.34 638.51 146.43 619.95 159.02 585.3 159.99 581.3 164.5 559.81 165.1 547.16 168.37 497 165.21 489.55 173.03 472.44 175.52 471.39 185.02 461.93 188.19 461.3 196.13 446.33 210.35 431.12 210.58 412.51 219.15 421.06 229.13 406.79 233.64 397.02 248.61 385.36 250.77 385.42 272.38 380.5 282.21 358.7 282.63 358.48 277.26 342.45 277.22 330.94 271.41 333.24 254.39 341.42 239.86 335.91 229.28 353.9 228.46 352.11 216.54 339.89 217.29 340.06 207.78 316.73 201.75 301.41 192.25 310.82 183.8 337.25 197.02 359.78 196.87 354.24 173.74 366.66 168.82 362.23 160.51 339.38 150.98 320.93 146.83 324.88 130.27 337.13 125.54 345.52 131.49 358.99 123.9 413.61 104.89 440.78 101.14 461.02 95.4 468.01 87.76 465.17 64.59 461.22 59.52 461.76 43.58 469.29 39.37 476.05 17.09 486.46 18.28 514.19 5.55 523.43 12.36 532.04 1 540.71 21.52 560.12 24.73 564.64 39.7 572.63 39.18 583.2 64.59 607.1 64.81 608.18 52.52 628.08 69.92 641.26 68.92 659.31 80.5 665.42 79.79 696.71 87.39 Z" fill-rule="evenodd" data-lgu="Caloocan"/>
+                    <path d="M 396.36 1291.22 390.28 1314.12 389.29 1335.28 352.4 1391.98 348.84 1420.74 339.89 1449.31 343.73 1472.48 355.24 1490.59 341.06 1489.73 329.89 1466.26 334.72 1456.65 324.03 1444.43 310.7 1437.5 314.48 1428.22 307.15 1410.64 287.91 1395.78 285.98 1376.49 270.88 1359.05 264.55 1335.51 255.08 1335.36 256.16 1320.27 246.19 1309.13 244.91 1294.9 224.36 1288.2 205.86 1273.48 198.52 1254.89 191.79 1246.33 190.79 1218.69 192.9 1214.4 176.47 1177.15 186.79 1164.75 184 1149.81 196.96 1148.21 195.06 1140.32 228.62 1111.03 237.46 1087.88 238.74 1088.27 244.54 1091.29 249.71 1098.1 255.08 1101.64 256.79 1102.05 258.58 1100.56 261.05 1100.9 262.27 1100.67 263.72 1101.45 264.32 1102.2 265.03 1102.95 266.14 1105.81 267.36 1106.78 267.16 1109.5 267.3 1111.44 269.43 1110.99 271.17 1109.95 272.56 1113.38 275.55 1117.51 275.26 1118.59 274.38 1119.6 276.91 1122.84 273.36 1124.92 273.33 1126.53 274.35 1128.02 280.63 1130.62 281.85 1132.93 283.22 1133.08 284.44 1133.49 284.9 1134.12 285.89 1134.87 287 1135.28 288.33 1134.87 289.5 1136.21 290.69 1137.25 292.6 1136.73 294.42 1137.74 294.67 1138.18 295.13 1139.41 295.38 1140.68 296.09 1142.99 298.03 1146.31 298.14 1146.86 299.05 1147.83 313.94 1164.93 311.67 1187.36 313.03 1203.71 318.01 1212.02 336.74 1218.09 346.28 1231.32 356.18 1236.16 356.72 1246.81 366.09 1262.87 365.58 1278.18 380.13 1286.78 395.88 1285.85 396.36 1291.22 Z M 232.77 1074.8 225.84 1093.91 203.81 1119.3 199.66 1117.23 206.91 1101.72 224.25 1075.23 232.77 1074.8 Z" fill-rule="evenodd" data-lgu="Las Piñas"/>
+                    <path d="M 473.92 789.51 492.71 790.63 520.36 803.22 537.33 815.7 550.4 819.38 554.3 825.42 545.54 844.53 543.89 852.99 554.44 857.49 544.35 883.05 538.13 892.4 553.36 904.69 553.5 911.88 535.54 912.66 519 944.59 515.87 956.85 455.02 993.24 451.1 986.53 433.25 982.06 432.91 974.95 423.99 971.78 398.32 924.25 388.63 927.42 365.98 929.95 358.34 927.45 353.73 916.77 352.59 895.04 337.93 889.98 338.04 863.79 329.69 855.11 311.36 847.51 303.91 836.78 298.08 812.57 346 763.29 363.74 746.78 405.91 773.64 427.82 791.93 441.75 792.94 460.22 788.5 473.92 789.51 Z" data-lgu="Makati"/>
+                    <path d="M 151.23 350.57 158.82 365.32 157.26 388.34 157.77 389.5 158.2 390.36 159.42 391.7 166.01 379.29 173.4 376.13 198.35 382.76 200.46 394.12 215.04 395.72 220.35 409.62 235.41 412.15 245.13 419.9 255.31 416.66 277.53 401.46 287.37 397.62 305.16 366.67 301.52 420.01 283.7 423.14 267.36 434.61 250.51 442.51 228.14 449.03 209.64 442.06 184.74 446.83 172.52 457.71 151.86 455.21 155.78 470.6 168.97 485.01 150.41 506.95 139.78 496.56 143.93 491.49 133.07 478.38 120.74 489.6 110.9 474.43 105.36 450.29 97.35 429.1 79.61 406.34 67.59 380.67 56.28 361.86 59.55 345.28 36.75 323.49 29.42 308.1 40.87 295.73 50.99 304.23 66.65 308.96 64.95 317.86 73.33 323.94 78.33 340.14 87.77 344.28 86.97 354.52 104.17 374.26 134.69 354.3 151.23 350.57 Z" data-lgu="Malabon"/>
+                    <path d="M 522.64 716.94 524.31 740.6 518.37 737.95 510.73 751.25 513.23 771.51 473.92 789.51 460.22 788.5 441.75 792.94 427.82 791.93 405.91 773.64 363.74 746.78 363.34 743.16 391.45 705.06 396.59 691.5 399.03 688.82 416.37 696.23 428.85 707.78 461.33 697.5 492.68 670.12 507.2 672.21 521.1 669 522.89 682.45 513.77 712.03 522.64 716.94 Z" data-lgu="Mandaluyong"/>
+                    <path d="M 269.26 543.54 257.53 580.71 290.69 605.75 303.85 613.34 349.1 648.06 357.74 648.85 362.43 657.94 385.28 675.59 396.59 691.5 391.45 705.06 363.34 743.16 363.74 746.78 346 763.29 298.08 812.57 294.64 807.62 275.83 815.62 276.34 817.3 264.77 820.88 256.67 820.95 251.53 809.36 250.34 807.02 237.43 777.11 199.66 747.82 193.72 752.74 182.61 743.68 191.59 735.31 183.12 726.07 169.65 741.6 153.11 722.98 158.25 709.53 148.11 701.22 157.17 695.15 192.98 693.32 205.6 697.35 234.51 690.86 252.15 708.11 271.88 717.12 289.24 706.64 299.36 694.45 317.01 693.53 328.66 688.89 345.69 694 347.56 688.15 327.21 684.19 315.53 690.27 302.97 686.17 284.1 702.64 267.08 708.52 254.83 703.46 243.8 689.55 230.75 686.7 220.24 691.02 189.54 689.48 147.03 690.01 98.54 696.08 94.11 680.55 123.1 671.23 126.19 662.96 113.77 632.95 118.24 625.55 127.67 640.61 129.49 653.91 138.67 665.16 153.11 670.21 149.98 642.25 156.46 642.77 156.66 632.38 149.67 632.64 146 622.88 148.42 605.78 154.25 591.56 146.4 575.97 156.86 576.99 170.7 561.55 165.39 551.06 180.85 549.5 197.93 551.36 200.91 547.75 221.12 546.59 216.8 536.16 223.96 533 242.18 534.78 269.26 543.54 Z" data-lgu="Manila"/>
+                    <path d="M 692.45 597.44 664.83 601.95 662.72 596.4 633.53 594.72 630.35 601.46 616.45 587.9 607.56 602.73 595.56 609.21 581.95 603.33 585.64 596.28 580.39 588.13 579.28 572.59 588.77 567.93 590.73 546.44 597.64 542.94 611.51 514.62 619.55 515.15 634.93 503.53 625.66 494.85 620.94 475.25 631.03 468.06 656.81 435.88 670.42 445.01 675.45 440.28 670.28 426.12 676.02 414.24 694.92 393.75 714.39 408.54 742.16 405.9 747.44 416.62 759.13 423.14 770.04 412.94 785.1 418.67 783.94 430.03 799 455.14 798.46 470.56 785.39 482.3 776.8 514.74 783.65 545.62 764.95 538.69 759.58 532.62 745.23 541.3 731.07 533.85 712.74 543.13 701.15 542.16 692.62 554.67 687.16 575.72 692.45 597.44 Z" data-lgu="Marikina"/>
+                    <path d="M 517.97 1168.78 507.6 1203.6 502.51 1237.2 497.06 1237.2 497.34 1424.17 500.64 1443.54 504.59 1445.89 503.54 1462.88 509.96 1485.11 519.94 1493.23 503.51 1515.4 499.76 1531.12 488.42 1539.5 476.51 1538.64 466.08 1524.45 443.03 1544.68 432.37 1548.51 409.07 1573.44 400.48 1575.67 379.85 1594.67 345.97 1610.35 334.49 1610.39 340.2 1583.04 343.36 1528.66 352.4 1513.76 355.24 1490.59 343.73 1472.48 339.89 1449.31 348.84 1420.74 352.4 1391.98 389.29 1335.28 390.28 1314.12 396.36 1291.22 405.66 1288.86 445.98 1265.96 454.97 1257.73 456.81 1257.28 455.05 1242.98 455.02 1241.86 454.08 1240.4 453.74 1240.11 452.69 1238.88 453.06 1237.91 453.77 1235.04 456.47 1234.26 458.15 1232.99 462.41 1227.26 462.58 1226.62 462.53 1225.39 462.75 1224.5 466.96 1220.44 467.76 1217.34 471.88 1213.4 474.75 1210.34 474.52 1163.89 517.97 1168.78 Z" data-lgu="Muntinlupa"/>
+                    <path d="M 172.52 457.71 184.51 500.77 189.91 500.07 192.24 518.43 187.27 518.54 180.85 549.5 165.39 551.06 168.63 534.65 164.48 533.62 158.28 549.14 148.96 551.21 137.59 541.89 127.22 543.97 126.19 526.37 110.7 518.09 101.35 504.65 114.83 495.33 102.12 466.13 67.08 419.97 54.57 409.69 44.46 390.82 35.13 381.51 24.79 359.77 1 334.93 11.63 306.73 23.62 304.38 31.3 295.93 40.87 295.73 29.42 308.1 36.75 323.49 59.55 345.28 56.28 361.86 67.59 380.67 79.61 406.34 97.35 429.1 105.36 450.29 110.9 474.43 120.74 489.6 133.07 478.38 143.93 491.49 139.78 496.56 150.41 506.95 168.97 485.01 155.78 470.6 151.86 455.21 172.52 457.71 Z" data-lgu="Navotas"/>
+                    <path d="M 257.9 1039.37 261.76 1045.84 246.93 1062.08 237.97 1055.86 239 1043.75 245.22 1038.57 257.9 1039.37 Z M 311.44 1014.62 316.24 1005.27 335.2 1000.8 342.76 1009.41 335.68 1014.51 311.44 1014.62 Z M 311.44 1014.62 302.4 1030.97 311.78 1036.97 315.76 1048.04 333.52 1037.91 339.8 1042.48 371.58 1032.58 381.67 1034.18 394.43 1023.78 414.1 1024.27 421.86 1017.34 437.12 1019.39 441.84 1028.44 449.62 1025.65 479.92 1043.16 482.73 1076.53 474.21 1110.95 474.52 1163.89 474.75 1210.34 471.88 1213.4 467.76 1217.34 466.96 1220.44 462.75 1224.5 462.53 1225.39 462.58 1226.62 462.41 1227.26 458.15 1232.99 456.47 1234.26 453.77 1235.04 453.06 1237.91 452.69 1238.88 453.74 1240.11 454.08 1240.4 455.02 1241.86 455.05 1242.98 456.81 1257.28 454.97 1257.73 445.98 1265.96 405.66 1288.86 396.36 1291.22 395.88 1285.85 380.13 1286.78 365.58 1278.18 366.09 1262.87 356.72 1246.81 356.18 1236.16 346.28 1231.32 336.74 1218.09 318.01 1212.02 313.03 1203.71 311.67 1187.36 313.94 1164.93 299.05 1147.83 298.14 1146.86 298.03 1146.31 296.09 1142.99 295.38 1140.68 295.13 1139.41 294.67 1138.18 294.42 1137.74 292.6 1136.73 290.69 1137.25 289.5 1136.21 288.33 1134.87 287 1135.28 285.89 1134.87 284.9 1134.12 284.44 1133.49 283.22 1133.08 281.85 1132.93 280.63 1130.62 274.35 1128.02 273.33 1126.53 273.36 1124.92 276.91 1122.84 274.38 1119.6 275.26 1118.59 275.55 1117.51 272.56 1113.38 271.17 1109.95 269.43 1110.99 267.3 1111.44 267.16 1109.5 267.36 1106.78 266.14 1105.81 265.03 1102.95 264.32 1102.2 263.72 1101.45 262.27 1100.67 261.05 1100.9 258.58 1100.56 256.79 1102.05 255.08 1101.64 249.71 1098.1 244.54 1091.29 238.74 1088.27 237.46 1087.88 243.86 1080 255.93 1075.38 264.6 1054.56 267.36 1039.65 245.96 1034 216.4 1022.48 212.45 1016.82 230.67 985.79 250.34 993.05 251.42 983.74 232.77 981.67 228.42 937.43 228.62 923.95 282.42 917.58 301.81 918.55 305.67 928.05 301.04 939.19 304.62 967.84 298.57 990.56 305.81 1000.32 302.57 1010.04 311.44 1014.62 Z" fill-rule="evenodd" data-lgu="Parañaque"/>
+                    <path d="M 311.44 1014.62 335.68 1014.51 342.76 1009.41 335.2 1000.8 316.24 1005.27 311.44 1014.62 302.57 1010.04 305.81 1000.32 298.57 990.56 304.62 967.84 301.04 939.19 305.67 928.05 301.81 918.55 282.42 917.58 228.62 923.95 228.65 896.82 239 888.53 239 878.19 232.35 865.8 227.6 839.91 230.67 833.69 253.49 825.42 250.34 807.02 251.53 809.36 256.67 820.95 264.77 820.88 276.34 817.3 275.83 815.62 294.64 807.62 298.08 812.57 303.91 836.78 311.36 847.51 329.69 855.11 338.04 863.79 337.93 889.98 352.59 895.04 353.73 916.77 358.34 927.45 365.98 929.95 388.63 927.42 437.12 1019.39 421.86 1017.34 414.1 1024.27 394.43 1023.78 381.67 1034.18 371.58 1032.58 339.8 1042.48 333.52 1037.91 315.76 1048.04 311.78 1036.97 302.4 1030.97 311.44 1014.62 Z" data-lgu="Pasay"/>
+                    <path d="M 692.45 597.44 698.45 610.65 717.66 623.63 721.98 632.42 716.64 642.52 704.39 652.83 708.91 661.81 710.36 685.63 716.21 708.49 707.29 720.55 710.1 746 705.67 753.15 681.25 767.79 674.83 777.36 656.27 794.99 670.23 838.91 668.58 849.37 683.13 859.62 679.97 876.12 664.48 894.01 659 879.47 643.45 877.76 616.82 885.88 607.7 884.42 606.88 870.53 600.65 870.65 596.73 857.72 584.62 849.34 569.08 845.91 555.66 848.14 545.54 844.53 554.3 825.42 550.4 819.38 537.33 815.7 520.36 803.22 492.71 790.63 473.92 789.51 513.23 771.51 510.73 751.25 518.37 737.95 524.31 740.6 522.64 716.94 531.47 709.19 554.84 704.2 562.25 698.83 602.27 704.8 611.17 710.61 608.32 683.82 609.04 668.4 616.4 664.19 629.7 675.82 636.29 666.73 626.23 650.04 597.81 628.58 592.55 617.93 595.56 609.21 607.56 602.73 616.45 587.9 630.35 601.46 633.53 594.72 662.72 596.4 664.83 601.95 692.45 597.44 Z" data-lgu="Pasig"/>
+                    <path d="M 600.65 870.65 571.04 895.08 553.36 904.69 538.13 892.4 544.35 883.05 554.44 857.49 543.89 852.99 545.54 844.53 555.66 848.14 569.08 845.91 584.62 849.34 596.73 857.72 600.65 870.65 Z" data-lgu="Pateros"/>
+                    <path d="M 694.92 393.75 676.02 414.24 670.28 426.12 675.45 440.28 670.42 445.01 656.81 435.88 631.03 468.06 620.94 475.25 625.66 494.85 634.93 503.53 619.55 515.15 611.51 514.62 597.64 542.94 590.73 546.44 588.77 567.93 579.28 572.59 580.39 588.13 585.64 596.28 581.95 603.33 595.56 609.21 592.55 617.93 597.81 628.58 626.23 650.04 636.29 666.73 629.7 675.82 616.4 664.19 609.04 668.4 608.32 683.82 611.17 710.61 602.27 704.8 562.25 698.83 554.84 704.2 531.47 709.19 522.64 716.94 513.77 712.03 522.89 682.45 521.1 669 513.06 652.49 494.67 658.46 486 640.09 469.72 643.78 459.85 640.09 439.59 651.94 435.87 644.71 423.82 639.79 413.73 628.58 392.1 629.63 384.77 624.85 379.08 642.51 362.43 657.94 357.74 648.85 349.1 648.06 303.85 613.34 290.69 605.75 257.53 580.71 269.26 543.54 262.93 527.59 272.36 502.15 276.82 502.26 282.51 482.03 285.86 483.19 298 464.11 300.24 433.94 305.1 423.99 314.28 422.09 328.01 407.98 347.08 404.03 344.89 394.12 352.59 386.11 365.38 382.28 365.27 365.29 379.85 364.58 401.08 347.22 405.63 339.14 401.99 330.71 385.68 315.82 383.63 308.66 391.56 295.66 380.5 282.21 385.42 272.38 385.36 250.77 397.02 248.61 406.79 233.64 421.06 229.13 412.51 219.15 431.12 210.58 446.33 210.35 461.3 196.13 461.93 188.19 471.39 185.02 472.44 175.52 489.55 173.03 497 165.21 547.16 168.37 559.81 165.1 581.3 164.5 585.3 159.99 619.95 159.02 638.51 146.43 645.44 137.34 651.58 119.83 667.07 117.27 675.85 111.53 696.71 87.39 707.17 91.59 724 80.57 743.55 95.32 738.26 104.33 729.99 105.78 729.37 117.48 734.68 130.34 734.66 152.95 757.9 157.12 769.73 141.56 797.21 155.73 781.24 168.86 774.9 190.43 784.31 200 781.12 210.47 760.97 210.1 754.92 221.31 758.16 229.62 758.87 254.73 753.07 266.1 746.59 261.91 738.98 280.95 744.32 303.71 722.04 308.14 713.28 313.47 710.3 337.27 714.87 360.74 703.99 382.9 694.92 393.75 Z" data-lgu="Quezon City"/>
+                    <path d="M 521.1 669 507.2 672.21 492.68 670.12 461.33 697.5 428.85 707.78 416.37 696.23 399.03 688.82 396.59 691.5 385.28 675.59 362.43 657.94 379.08 642.51 384.77 624.85 392.1 629.63 413.73 628.58 423.82 639.79 435.87 644.71 439.59 651.94 459.85 640.09 469.72 643.78 486 640.09 494.67 658.46 513.06 652.49 521.1 669 Z" data-lgu="San Juan"/>
+                    <path d="M 664.48 894.01 682.65 907.9 701.23 929.35 700.58 941.98 714.7 950.44 702.14 958.86 681.25 944.74 674.43 951.59 660.53 954.8 648.6 969.96 642.91 998.15 635.78 1011.61 603.75 1017.86 585.5 1009.93 584.02 997.75 561.35 1014.3 547.25 1047.5 540.46 1071.66 536.14 1115.42 531.76 1132.08 517.97 1168.78 474.52 1163.89 474.21 1110.95 482.73 1076.53 479.92 1043.16 449.62 1025.65 441.84 1028.44 437.12 1019.39 388.63 927.42 398.32 924.25 423.99 971.78 432.91 974.95 433.25 982.06 451.1 986.53 455.02 993.24 515.87 956.85 519 944.59 535.54 912.66 553.5 911.88 553.36 904.69 571.04 895.08 600.65 870.65 606.88 870.53 607.7 884.42 616.82 885.88 643.45 877.76 659 879.47 664.48 894.01 Z" data-lgu="Taguig"/>
+                    <path d="M 380.5 282.21 391.56 295.66 383.63 308.66 385.68 315.82 401.99 330.71 405.63 339.14 401.08 347.22 392.5 348.64 369.62 343.08 359.5 352.88 360.24 368.08 348.76 375.9 323.43 357.95 305.16 366.67 287.37 397.62 277.53 401.46 255.31 416.66 245.13 419.9 235.41 412.15 220.35 409.62 215.04 395.72 200.46 394.12 198.35 382.76 173.4 376.13 166.01 379.29 159.42 391.7 158.2 390.36 157.77 389.5 157.26 388.34 158.82 365.32 151.23 350.57 155.38 344.98 153.82 328.37 144.33 305.61 132.65 310.75 133.38 292.66 138.59 291.75 140.01 270 113.23 272.57 98.48 257.85 104.28 254.1 89.53 244.03 71.26 218.86 64.98 217.81 63.75 207 69.04 190.72 81.18 189.2 99.11 176.94 116.05 170.27 131.88 187.93 160.55 198.67 183.04 198.29 183.32 222.39 165.93 222.58 167.83 243.51 176.33 255.28 189.74 242.31 200.86 247.61 196.14 255.32 200.09 268.73 214.36 262.81 215.78 257.56 267.59 258.67 282.08 248.35 280.04 207.97 275.01 181.6 307.4 169.27 320.93 146.83 339.38 150.98 362.23 160.51 366.66 168.82 354.24 173.74 359.78 196.87 337.25 197.02 310.82 183.8 301.41 192.25 316.73 201.75 340.06 207.78 339.89 217.29 352.11 216.54 353.9 228.46 335.91 229.28 341.42 239.86 333.24 254.39 330.94 271.41 342.45 277.22 358.48 277.26 358.7 282.63 380.5 282.21 Z" data-lgu="Valenzuela"/>
+                  </g>
+
+                  <g id="map-placeholder" class="map-ph">
+                    <rect x="40" y="40" width="720" height="820" />
+                    <text x="400" y="400" text-anchor="middle" font-size="22">SVG MAP PLACEHOLDER</text>
+                    <text x="400" y="440" text-anchor="middle" font-size="16">Paste 17 &lt;path data-lgu="…"&gt; elements into</text>
+                    <text x="400" y="466" text-anchor="middle" font-size="16">&lt;g id="ncr-lgu-layer"&gt;</text>
+                  </g>
+                </svg>
+              </div>
+
+              <aside class="explorer__side">
+                <div>
+                  <p id="event-title" class="event__title">—</p>
+                  <p id="event-meta" class="meta">—</p>
+                  <dl class="stats" style="--n: 3" data-keep-cols>
+                    <div class="stat"><dt class="meta t-prevent">Preventive</dt><dd id="count-prevent" class="stat__v">0</dd></div>
+                    <div class="stat"><dt class="meta t-react">Reactive</dt><dd id="count-react" class="stat__v">0</dd></div>
+                    <div class="stat"><dt class="meta">None</dt><dd id="count-none" class="stat__v">0</dd></div>
+                  </dl>
+                  <p id="event-median" class="meta event__median"></p>
+                </div>
+
+                <div id="details-panel" aria-live="polite">
+                  <p class="meta">LGU details</p>
+                  <div id="details-body" class="details__hint">Select an LGU on the map or in the list below to see its announcement time, offset from 06:00 AM, and PAGASA warning tier.</div>
+                </div>
+
+                <div>
+                  <p class="meta" style="margin-bottom: var(--s-1)">All 17 LGUs</p>
+                  <ul id="lgu-list" class="lgu-list"></ul>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>05 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 5. DATA COLLECTION AND METHODOLOGY
+         ===================================================================== -->
+    <div class="sec-band sec-band--dark">
+      <section id="methodology" class="sec" aria-labelledby="meth-h">
+        <div class="rail rail--l" aria-hidden="true"><span>Data &amp; Method</span></div>
+        <div class="sec__body">
+          <div class="split">
+            <header class="split__head">
+              <h2 id="meth-h" class="h2">Data Collection</h2>
+            </header>
+            <div class="split__main prose">
+              <p>The main basis for the class suspension data are the Rappler pages that contain lists of links of LGU class suspensions in Metro Manila from 2022 - September 2026. The links to posts were inspected to record the date and time of announcement. The PAGASA warnings are from PAGASA’s official Twitter/X account. The weather data is from a WeatherAPI created by Open-Meteo that contains weather data such as wind speed, temperature, wind gusts, and precipitation.</p>
+            </div>
+          </div>
+
+          <div class="split">
+            <header class="split__head">
+              <h3 class="h2">Methodology</h3>
+            </header>
+
+            <div class="meth-list">
+              <details class="meth-item">
+                <summary class="meth-summary">
+                  <div class="meth-summary__head">
+                    <span class="meth-chevron" aria-hidden="true">›</span>
+                    <h4 class="h4">Data Preprocessing</h4>
+                  </div>
+                  <p class="meth-summary__text">In large data sets that contain information about the past, it is highly likely that some data would be missing. It is also likely that the data formats would need to be changed for research purposes. The most important first step in the data science process is to ensure that your data is complete and appropriate for your tasks.</p>
+                </summary>
+                <div class="meth-body">
+                  <div class="meth-subblock">
+                    <h5 class="meth-subhead">Exclusion Criteria</h5>
+                    <div class="meth-body__copy">
+                      <p>We only considered typhoon or rainfall-related suspensions. Suspensions due to other reasons such as heatwaves and volcanic eruptions are not considered. Furthermore, only LGU announcements of suspensions are considered. Announcements from Malacañang have been excluded from the data.</p>
+                    </div>
+                  </div>
+
+                  <div class="meth-subblock">
+                    <h5 class="meth-subhead">Missing Values</h5>
+                    <div class="meth-body__copy">
+                      <p>Some links included in the Rappler pages contain deleted posts. To rectify this, the researchers looked for LGU suspensions on that day. If we could not find any post, the particular day is excluded from the data.</p>
+                    </div>
+                  </div>
+
+                  <div class="meth-subblock">
+                    <h5 class="meth-subhead">Data Formatting</h5>
+                    <div class="meth-body__copy">
+                      <p>For class suspensions, we kept track of the announcement date, effective date, and announcement time. For PAGASA warnings, we kept track of the announcement type (Tropical Cyclone Wind Signal or Heavy Rainfall Warning), time, and date. We also gathered data regarding localized rainfall, wind speed, and wind gusts.</p>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="meth-item">
+                <summary class="meth-summary">
+                  <div class="meth-summary__head">
+                    <span class="meth-chevron" aria-hidden="true">›</span>
+                    <h4 class="h4">Visualization</h4>
+                  </div>
+                  <p class="meth-summary__text">People are interested in what they can understand. Large volumes of data are made digestible through graphs and charts.</p>
+                </summary>
+                <div class="meth-body">
+                  <div class="meth-subblock">
+                    <h5 class="meth-subhead--lg">RQ1. Median LGU suspension announcement time</h5>
+                    <div class="meth-body__copy">
+                      <p>There is a DepEd order that states that class suspensions for a particular day should not be announced after 6:00 am of that day. We wanted to determine the latency of LGU announcements from 2022 - September 2026 with respect to the DepEd order. The box-and-whiskers plot below displays the median announcement time of each Metro Manila LGU.</p>
+                    </div>
+                    <div class="meth-img-slot">
+                      <img src="./assets/RQ1_Plot.png" alt="Box-and-whiskers plot of LGU announcement times" />
+                    </div>
+                    <div class="meth-body__copy">
+                      <p>The 0 stands for 6:00 am of the suspended date. For example, if a dot is aligned with the -10 line, then the announcement was made 10 hours before 6 am on the suspended date, which is 8 pm on the day before the suspended day. The class suspensions are spread out and there are outliers. The median is a better choice than the mean in this instance since it is not easily perturbed by outliers unlike the mean and it would be closer to the larger bulk of values. If the median announcement time is equal to or beyond 6 am, then the announcement time is reactive. If not, then it is preventive.</p>
+                      <p>Among all LGUs, Marikina has the lowest median and Makati has the highest median. Interestingly, Makati is the only city whose median is above 6 am, which means that it is the only LGU whose median announcement time is reactive. The plot shows that the announcement times across LGUs are pretty inconsistent, which highlights the need for coordination with other LGUs when necessary and continuous assessment of the city’s condition on every suspended date to determine optimal announcement time for the LGU.</p>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="meth-item">
+                <summary class="meth-summary">
+                  <div class="meth-summary__head">
+                    <span class="meth-chevron" aria-hidden="true">›</span>
+                    <h4 class="h4">Testing</h4>
+                  </div>
+                  <p class="meth-summary__text">After getting a clearer understanding of our data, we used two statistical tests for our hypothesis. The Kruskal-Wallis H test is used to determine if PAGASA warning levels significantly affect LGU announcement latency and Spearman’s Rank Correlation is used to determine if there is a significant correlation between localized rainfall, wind speed, wind gusts and LGU announcement latency.</p>
+                </summary>
+                <div class="meth-body">
+                  <div class="meth-subblock">
+                    <h5 class="meth-subhead--lg">RQ2. PAGASA warning levels and LGU announcement latency</h5>
+                    <div class="meth-body__copy">
+                      <p>The hypothesis testing used here is the Kruskal-Wallis H test which compares three or more independent groups on a continuous variable without assuming normality of the distribution. This is what we used since the PAGASA warning levels do not follow a normal distribution and the continuous variable here is the LGU announcement time. It assumes that each group has at least 5 data points, which was achieved due to having more than 30 data points per warning level.</p>
+                      <p>The pictures below show the LGU announcement latency with respect to the PAGASA warning announcements for each heavy rainfall warning category.</p>
+                    </div>
+                    <div class="meth-img-slot">
+                      <img src="./assets/RQ2_Plot.png" alt="Box-and-whiskers plot of LGU announcement times" />
+                    </div>
+                    <div class="meth-img-slot">
+                      <img src="./assets/hyp2.avif" alt="Kruskal-Wallis hypothesis test table" />
+                    </div>
+                    <div class="meth-body__copy">
+                      <p>The H-statistic how different the groups are from one another. A higher number means the timing patterns across the warning labels (Yellow, Orange, Red) are pushed far apart from each other. An H-score of 13.7 is greater than the critical value of 5.99, so this indicates a statistically significant difference in LGU announcement latency across the warning levels.</p>
+                      <p>The p-value tells us the probability that the results happened purely by random luck or coincidence. We usually want a p-value less than 0.05 to prove that a finding is real. The p-value calculated is 1.1e-03 or 1.1 × 10<sup>-3</sup>, which gives us 0.0011, which is very close to 0. Since the p-value is less than 0.05, the probability that this pattern happened by random chance is almost impossible.</p>
+                      <p>Because of this, we reject our first null hypothesis and conclude that LGU announcement latency differs significantly across PAGASA warning levels.</p>
+                    </div>
+                  </div>
+
+                  <div class="meth-subblock">
+                    <h5 class="meth-subhead--lg">RQ3. Localized Rainfall, Wind Speed, Wind Gust</h5>
+                    <div class="meth-body__copy">
+                      <p>We also want to know if localized weather conditions affect announcement latency. We tested three metrics from our 48-hour extraction window against our 06:00 AM commuter baseline: 24-hour antecedent rainfall, maximum sustained wind, and peak wind gusts. Because the announcement times are heavily skewed and fail normality, we used Spearman’s Rank Correlation to test for monotonic relationships. The Spearman’s Rho is a value from the range [-1, 1] that determines the strength and nature of the two variables’ correlation. The sign indicates the correlation (whether positive or negative) and the number determines the strength; larger values indicate stronger correlation while 0 indicates no correlation. If the p-value for the relationship of a metric with announcement time is greater than 0.05, the metric has no significant correlation with LGU announcement latency.</p>
+                      <p>The pictures below show the individual relationships of the three variables with announcement times:</p>
+                    </div>
+                    <div class="meth-img-slot">
+                      <img src="./assets/hyp3.avif" alt="Spearman correlation plots for rainfall, wind speed, and wind gusts" />
+                    </div>
+                    <div class="meth-body__copy">
+                      <p>All trends are diagonally falling to the right, indicating negative correlation. However, the yielded p-value for the first test between antecedent rainfall and announcement time is 0.33, which means that 24-hour antecedent rainfall does not significantly affect LGU announcement latency.</p>
+                      <p>The yielded p-value for the second test for wind speed is 2.1 × 10<sup>-13</sup>. The yielded p-value for the third test for wind gust is 8 × 10<sup>-11</sup>. These results indicate that the aforementioned metrics have significant correlations with LGU announcement latency. Since the correlation is negative, faster wind speeds and stronger wind gusts cause earlier LGU announcements.</p>
+                      <p>Wind gusts and wind speed are associated with the formation of typhoons, with PAGASA releasing warning signals that use wind speed to determine the strength of a storm. These two metrics having significant correlation with announcement time suggests LGU suspensions are scientifically-based. Over the recent months, it has been proven that heavy rainfall caused by the Hanging Habagat can already cause significant flooding that warrants class suspensions. PAGASA can monitor the air, but it doesn’t monitor the ground; this task rests on the LGUs themselves. One reason the suspensions are scientifically-based is to reduce the number of lost school days due to class suspensions. The basis for suspensions has to find a balance between scientific data and on-the-ground situations. This highlights the importance of preventive measures against flooding so that heavy rainfall does not immediately cause significant flooding that makes travel unbearable or infeasible.</p>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>06 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 6. DATA INTERPRETATION
+         ===================================================================== -->
+    <div class="sec-band">
+      <section id="interpretation" class="sec" aria-labelledby="interp-h">
+        <div class="rail rail--l" aria-hidden="true"><span>Data Interpretation</span></div>
+        <div class="sec__body">
+          <div class="split">
+            <header class="split__head">
+              <h2 id="interp-h" class="h2">Data Interpretation</h2>
+            </header>
+
+            <div class="cols">
+              <article>
+                <p class="cols__n">RQ1</p>
+                <h3 class="h4">Municipal Timing Variance</h3>
+                <p>Across all 17 NCR LGUs, announcement timing relative to the 6:00 AM commuter baseline varies noticeably in both median lead time and consistency. Rather than following a unified metropolitan cutoff, cities exhibit distinct timing patterns—turning morning class suspensions into a geographic lottery for cross-city commuters.</p>
+              </article>
+              <article>
+                <p class="cols__n">RQ2</p>
+                <h3 class="h4">Warning-Tier Reliance</h3>
+                <p>Under "Yellow" tiers—where DepEd Order No. 37 grants mayors local discretion—announcements cluster close to or past 6:00 AM. Medians only shift reliably into the preventive, pre-commute zone once PAGASA escalates to mandated Orange or Red warnings.</p>
+              </article>
+              <article>
+                <p class="cols__n">RQ3</p>
+                <h3 class="h4">Localized Weather Triggers</h3>
+                <p>Peak sustained winds and wind gusts correlate significantly with earlier announcements (<strong>p &lt; 0.05</strong>), whereas 24-hour antecedent rainfall shows zero statistical correlation (<strong>p = 0.33</strong>). While wind-heavy typhoons prompt early action, rain-only events expose a Habagat blind spot where accumulated local rainfall fails to drive proactive calls.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="implication-box">
+            <h3 class="h4">Implications</h3>
+            <p>Discretionary local suspension rules assume mayors will use local conditions to act early, yet our findings show decisions rely heavily on national bureaucratic warning escalations rather than leading rainfall data. Because Metro Manila functions as a single interconnected transit network, fragmented or post-6:00 AM calls directly expose cross-city students and workers to flood hazards.</p>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>07 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 7. CONCLUSION
+         ===================================================================== -->
+    <div class="sec-band sec-band--dark">
+      <section id="conclusion" class="sec" aria-labelledby="conc-h">
+        <div class="rail rail--l" aria-hidden="true"><span>Conclusion</span></div>
+        <div class="sec__body">
+          <div class="conclusion-stage">
+            <h2 id="conc-h" class="h2">CONCLUSION</h2>
+            <p class="conclusion-stage__lead">Between 2022 and 2026, commuter safety during Metro Manila weather events was dictated primarily by national warning escalations and wind signals rather than localized rainfall accumulation.</p>
+            <p class="conclusion-stage__note">Without a synchronized, pre-commute threshold across city borders, decentralized discretion leaves students and workers vulnerable during sudden or rain-heavy weather systems.</p>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>08 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 8. CALL TO ACTION & FUTURE RECOMMENDATIONS
+         ===================================================================== -->
+    <div class="sec-band">
+      <section id="recommendations" class="sec" aria-labelledby="cta-h">
+        <div class="rail rail--l" aria-hidden="true"><span>Actions &amp; Next Steps</span></div>
+        <div class="sec__body">
+          <div class="split">
+            <header class="split__head">
+              <h2 id="cta-h" class="h2">Call to Action</h2>
+            </header>
+
+            <div class="cols cols--2">
+              <article>
+                <p class="cols__n">01</p>
+                <h3 class="h4">Adopt a Regional Pre-6:00 AM Protocol</h3>
+                <p>The MMDA and Regional DepEd should establish a coordinated, metro-wide threshold that triggers early shifts to asynchronous learning before 6:00 AM—protecting cross-city commuters without sacrificing instructional days.</p>
+              </article>
+              <article>
+                <p class="cols__n">02</p>
+                <h3 class="h4">Standardize Local Rainfall Triggers</h3>
+                <p>LGUs should pair PAGASA advisories with binding local DRRMO rainfall-accumulation cutoffs so mayors act proactively during Habagat events instead of waiting for Orange warnings or visibly flooded streets.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="split">
+            <header class="split__head">
+              <h2 class="h2">Future Recommendations</h2>
+            </header>
+
+            <div class="cols cols--2">
+              <article>
+                <p class="cols__n">01</p>
+                <h3 class="h4">Integrate Actual Flood &amp; Traffic Data</h3>
+                <p>Future studies should incorporate Project NOAH hazard maps, barangay-level flood-depth sensors, and MMDA traffic choke-point logs to measure physical street impassability alongside meteorological rainfall.</p>
+              </article>
+              <article>
+                <p class="cols__n">02</p>
+                <h3 class="h4">Expand Non-Suspension &amp; Machine Learning Modeling</h3>
+                <p>Researchers should collect non-suspension rainy days to evaluate false-negative rates and train predictive models that flag high-risk mornings for late announcements.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>09 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 9. MACHINE LEARNING
+         ===================================================================== -->
+    <div class="sec-band sec-band--dark">
+      <section id="ml" class="sec" aria-labelledby="ml-h">
+        <div class="rail rail--l" aria-hidden="true"><span>Machine Learning</span></div>
+        <div class="sec__body">
+          <div class="split">
+            <header class="split__head">
+              <h2 id="ml-h" class="h2">Machine Learning</h2>
+            </header>
+
+            <div class="ml-grid">
+              <div class="ml-grid__copy">
+                <p class="prose">Select a Metro Manila LGU and active PAGASA Warning Tier to automatically pull live 24-hour rainfall, wind speed, and wind gust readings via Open-Meteo. Powered by a Random Forest model trained on historical suspension records, the tool outputs whether an announcement is likely Proactive (on/before 6:00 AM) or Reactive (after 6:00 AM), complete with a late-announcement probability percentage and live weather breakdown.</p>
+                <a class="cta" href="https://suspendido.onrender.com/" target="_blank" rel="noopener noreferrer">Check Machine Learning Model ↗</a>
+              </div>
+
+              <div class="ml-img-slot">
+                <img src="./assets/ML_preview.png" alt="ML PREVIEW">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>10 / 10</span></div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SECTION 10. ABOUT US
+         ===================================================================== -->
+    <div class="sec-band">
+      <section id="about" class="sec" aria-labelledby="about-h">
+        <div class="rail rail--l" aria-hidden="true"><span>About Us</span></div>
+        <div class="sec__body">
+          <header class="split">
+            <div class="split__head">
+              <p class="eyebrow">About Us</p>
+              <h2 id="about-h" class="h2">ED TPakLong</h2>
+            </div>
+          </header>
+
+          <div class="team-grid">
+            <article class="person">
+              <div class="person__photo" aria-label="Photo for Irvin Troy W. Sumague">
+                <img src="./assets/irvin.jpg" alt="Irvin Troy W. Sumague">
+              </div>
+              <h3 class="h4">Irvin Troy W. Sumague</h3>
+              <p class="person__desc">Hi! I'm a BS CS student who likes to play and watch basketball (ex-varsity).</p>
+              <a class="person__email" href="mailto:iwsumague@up.edu.ph">iwsumague@up.edu.ph</a>
+            </article>
+
+            <article class="person">
+              <div class="person__photo" aria-label="Photo for Cholo Verdadero">
+                <img src="./assets/cholo.png" alt="Cholo Verdadero">
+              </div>
+              <h3 class="h4">Cholo Verdadero</h3>
+              <p class="person__desc">Hi! I'm a BS CS student who likes to play basketball, mobile games, and pc games, and sleeps all day.</p>
+              <a class="person__email" href="mailto:gcverdadero@up.edu.ph">gcverdadero@up.edu.ph</a>
+            </article>
+
+            <article class="person">
+              <div class="person__photo" aria-label="Photo for Lance Gabriel Feliciano">
+                <img src="./assets/lance1.jpg" alt="Lance Gabriel Feliciano">
+              </div>
+              <h3 class="h4">Lance Gabriel Feliciano</h3>
+              <p class="person__desc">Hi! I'm a BS CS student who likes to play badminton and nintendo video games, and does biking.</p>
+              <a class="person__email" href="mailto:lrfeliciano@up.edu.ph">lrfeliciano@up.edu.ph</a>
+            </article>
+
+            <article class="person">
+              <div class="person__photo" aria-label="Photo for Carlos Miguel Valdez">
+                <img src="./assets/carlos.jpg" alt="Carlos Miguel Valdez">
+              </div>
+              <h3 class="h4">Carlos Miguel Valdez</h3>
+              <p class="person__desc">Hi! I'm a BS CS student who likes to play mobile games (ex-varsity of oble esports), and rides the motorcycle.</p>
+              <a class="person__email" href="mailto:cvaldez@up.edu.ph">cvaldez@up.edu.ph</a>
+            </article>
+          </div>
+        </div>
+        <div class="rail rail--r" aria-hidden="true"><span>Team</span></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="sec-band sec-band--dark">
+    <footer class="sec">
+      <div class="rail rail--l" aria-hidden="true"></div>
+      <div class="foot meta">
+        <p>SUSPENDIDO · ED TPakLong · CS 132</p>
+      </div>
+      <div class="rail rail--r" aria-hidden="true"></div>
+    </footer>
+  </div>
+
+<script>
+  /* =========================================================================
+     HERO TITLE SECTION RAINFALL BACKGROUND
+     ========================================================================= */
+  (() => {
+    const stage = document.getElementById('hero-rain-stage');
+    const canvas = document.getElementById('hero-rain-canvas');
+    if (!stage || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const requestAnimFrame =
+      window.requestAnimationFrame ||
+      window.webkitRequestAnimationFrame ||
+      window.mozRequestAnimationFrame ||
+      window.oRequestAnimationFrame ||
+      window.msRequestAnimationFrame ||
+      ((cb) => window.setTimeout(cb, 1000 / 60));
+
+    let width = 0;
+    let height = 0;
+
+    function resizeCanvas() {
+      const rect = stage.getBoundingClientRect();
+      width = canvas.width = Math.max(1, Math.floor(rect.width));
+      height = canvas.height = Math.max(1, Math.floor(rect.height));
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(resizeCanvas).observe(stage);
+    }
+
+    const mouse = { X: -9999, Y: -9999 };
+    stage.addEventListener('mousemove', (event) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.X = event.clientX - rect.left;
+      mouse.Y = event.clientY - rect.top;
+    });
+    stage.addEventListener('mouseleave', () => {
+      mouse.X = -9999;
+      mouse.Y = -9999;
+    });
+
+    const particules = [];
+    const gouttes = [];
+    const nombrebase = 5;
+    const nombreb = 2;
+
+    const controls = {
+      rain: 2,
+      Object: 'Nothing',
+      alpha: 1,
+      color: 208,
+      auto: false,
+      opacity: 0.75,
+      saturation: 95,
+      lightness: 60,
+      red: 0,
+      green: 0,
+      blue: 0,
+      multi: false,
+      speed: 2,
+    };
+
+    function Rain(X, Y, nombre) {
+      if (!nombre) nombre = nombreb;
+      while (nombre--) {
+        particules.push({
+          vitesseX: Math.random() * 0.25,
+          vitesseY: Math.random() * 9 + 1,
+          X,
+          Y,
+          alpha: 1,
+          couleur: `hsla(${controls.color},${controls.saturation}%,${controls.lightness}%,${controls.opacity})`,
+        });
+      }
+    }
+
+    function explosion(X, Y, couleur, nombre) {
+      if (!nombre) nombre = nombrebase;
+      while (nombre--) {
+        gouttes.push({
+          vitesseX: Math.random() * 4 - 2,
+          vitesseY: Math.random() * -4,
+          X,
+          Y,
+          radius: 0.65 + Math.floor(Math.random() * 1.6),
+          alpha: 1,
+          couleur,
+        });
+      }
+    }
+
+    function rendu(context) {
+      if (controls.multi) {
+        controls.color = Math.random() * 360;
+      }
+
+      context.save();
+      context.fillStyle = `rgba(${controls.red},${controls.green},${controls.blue},${controls.alpha})`;
+      context.fillRect(0, 0, width, height);
+
+      const tau = Math.PI * 2;
+
+      for (let i = 0; i < particules.length; i++) {
+        const p = particules[i];
+        context.globalAlpha = p.alpha;
+        context.fillStyle = p.couleur;
+        context.fillRect(p.X, p.Y, p.vitesseY / 4, p.vitesseY);
+      }
+
+      for (let i = 0; i < gouttes.length; i++) {
+        const g = gouttes[i];
+        context.globalAlpha = g.alpha;
+        context.fillStyle = g.couleur;
+        context.beginPath();
+        context.arc(g.X, g.Y, g.radius, 0, tau);
+        context.fill();
+      }
+
+      context.restore();
+
+      if (controls.auto) {
+        controls.color += controls.speed;
+        if (controls.color >= 360) controls.color = 0;
+      }
+    }
+
+    function update() {
+      for (let i = 0; i < particules.length; i++) {
+        const p = particules[i];
+        p.X += p.vitesseX;
+        p.Y += p.vitesseY + 5;
+        if (p.Y > height - 10) {
+          particules.splice(i--, 1);
+          explosion(p.X, p.Y, p.couleur);
+        }
+      }
+
+      for (let i = 0; i < gouttes.length; i++) {
+        const g = gouttes[i];
+        g.X += g.vitesseX;
+        g.Y += g.vitesseY;
+        g.radius -= 0.075;
+        g.alpha = g.alpha > 0 ? Math.max(0, g.alpha - 0.005) : 0;
+        if (g.radius < 0) {
+          gouttes.splice(i--, 1);
+        }
+      }
+
+      let count = controls.rain;
+      while (count--) {
+        Rain(Math.floor(Math.random() * width), -15);
+      }
+    }
+
+    (function boucle() {
+      requestAnimFrame(boucle);
+      update();
+      rendu(ctx);
+    })();
+  })();
+
+  /* =========================================================================
+     READING PROGRESS & INTERACTIVE CASE EXPLORER
+     ========================================================================= */
+  (() => {
+    'use strict';
+
+    const progressEl = document.getElementById('progress');
+    if (progressEl) {
+      const updateProgress = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        progressEl.style.setProperty('--p', p.toFixed(4));
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      window.addEventListener('resize', updateProgress);
+      updateProgress();
+    }
+
+    document.querySelectorAll('.figure-frame img').forEach((img) => {
+      img.addEventListener('error', () => {
+        img.closest('.figure-frame')?.classList.add('is-missing');
+      });
+    });
+
+    const LOCAL_CSV_CANDIDATES = [
+      './assets/map_feed.csv',
+      'assets/map_feed.csv',
+      '../assets/map_feed.csv',
+    ];
+
+    const SHOWCASE_EVENT = '';
+
+    const NCR_LGUS = [
+      'Caloocan', 'Las Piñas', 'Makati', 'Malabon', 'Mandaluyong', 'Manila',
+      'Marikina', 'Muntinlupa', 'Navotas', 'Parañaque', 'Pasay', 'Pasig',
+      'Pateros', 'Quezon City', 'San Juan', 'Taguig', 'Valenzuela',
+    ];
+
+    const STATUS = {
+      preventive: { label: 'Preventive',            color: 'var(--c-prevent)' },
+      reactive:   { label: 'Reactive / In-transit', color: 'var(--c-react)'   },
+      none:       { label: 'No suspension',         color: 'var(--c-none)'    },
+    };
+
+    const TIER_CLASSES = ['none', 'yellow', 'orange', 'red'];
+
+    const MOCK_CASE_DATA = [
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Quezon City',  announce_time: '2024-07-23 21:00', offset_hrs: -9.0,  warning_tier: 'Orange' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Marikina',     announce_time: '2024-07-23 23:00', offset_hrs: -7.0,  warning_tier: 'Orange' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Manila',       announce_time: '2024-07-23 22:30', offset_hrs: -7.5,  warning_tier: 'Orange' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Makati',       announce_time: '2024-07-24 04:30', offset_hrs: -1.5,  warning_tier: 'Orange' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Pasig',        announce_time: '2024-07-24 05:15', offset_hrs: -0.75, warning_tier: 'Orange' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Pasay',        announce_time: '2024-07-24 05:50', offset_hrs: -0.17, warning_tier: 'Orange' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Caloocan',     announce_time: '2024-07-24 05:40', offset_hrs: -0.33, warning_tier: 'Orange' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Mandaluyong',  announce_time: '2024-07-24 06:05', offset_hrs: 0.08,  warning_tier: 'Yellow' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Valenzuela',   announce_time: '2024-07-24 06:30', offset_hrs: 0.5,   warning_tier: 'Yellow' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Taguig',       announce_time: '2024-07-24 06:40', offset_hrs: 0.67,  warning_tier: 'Yellow' },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Parañaque',    announce_time: '2024-07-24 07:10', offset_hrs: 1.17,  warning_tier: 'None'   },
+      { date: '2024-07-24', event_name: 'MOCK A — Habagat surge (showcase outlier)', lgu: 'Las Piñas',    announce_time: '',                 offset_hrs: '',    warning_tier: 'None'   },
+    ];
+
+    const $  = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    const lguKey = (name) =>
+      String(name || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/^city of\s+/, '')
+        .replace(/\s+city$/, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+
+    const CANONICAL = new Map(NCR_LGUS.map((n) => [lguKey(n), n]));
+
+    const parseOffset = (v) => {
+      if (v === undefined || v === null) return NaN;
+      const s = String(v).trim();
+      if (s === '' || /^(na|n\/a|null|none|-)$/i.test(s)) return NaN;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    };
+
+    const statusOf = (row) => {
+      if (!row || Number.isNaN(row.offset_hrs)) return 'none';
+      return row.offset_hrs < 0 ? 'preventive' : 'reactive';
+    };
+
+    const fmtOffset = (h) => {
+      if (Number.isNaN(h)) return '—';
+      const mins = Math.round(Math.abs(h) * 60);
+      const hh = Math.floor(mins / 60), mm = mins % 60;
+      const span = `${hh}h ${String(mm).padStart(2, '0')}m`;
+      if (mins === 0) return 'exactly 06:00 AM';
+      return h < 0 ? `${span} before 06:00 AM` : `${span} after 06:00 AM`;
+    };
+
+    const median = (arr) => {
+      if (!arr.length) return NaN;
+      const s = [...arr].sort((a, b) => a - b);
+      const m = Math.floor(s.length / 2);
+      return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    };
+
+    const escapeHTML = (s) =>
+      String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function parseCSV(rawText) {
+      const text = String(rawText || '').replace(/^\uFEFF/, '');
+      const firstLine = text.split(/\r?\n/)[0] || '';
+      const delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+
+      const rows = [];
+      let row = [], field = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inQuotes) {
+          if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+          else if (c === '"') inQuotes = false;
+          else field += c;
+        } else if (c === '"') inQuotes = true;
+        else if (c === delim) { row.push(field); field = ''; }
+        else if (c === '\r' || c === '\n') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(field); field = '';
+          if (row.some((f) => f.trim() !== '')) rows.push(row);
+          row = [];
+        } else field += c;
+      }
+      row.push(field);
+      if (row.some((f) => f.trim() !== '')) rows.push(row);
+      return rows;
+    }
+
+    function csvToRows(text) {
+      const table = parseCSV(text);
+      if (table.length < 2) return [];
+      const header = table[0].map((h) => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+      const findCol = (...aliases) => {
+        for (const a of aliases) {
+          const i = header.indexOf(a);
+          if (i !== -1) return i;
+        }
+        return -1;
+      };
+
+      const iDate    = findCol('date', 'class_date', 'suspension_date');
+      const iEvent   = findCol('event_name', 'event', 'storm_name', 'weather_event');
+      const iLgu     = findCol('lgu', 'city', 'municipality', 'city_municipality');
+      const iTime    = findCol('announce_time', 'announcement_time', 'announced_at', 'timestamp');
+      const iOffset  = findCol('offset_hrs', 'offset', 'latency_hrs', 'offset_hours');
+      const iTier    = findCol('warning_tier', 'warning', 'pagasa_tier', 'hrw_tier', 'warning_level');
+
+      if (iLgu === -1 || (iDate === -1 && iEvent === -1)) {
+        throw new Error('CSV is missing required columns (found: ' + header.join(', ') + ')');
+      }
+
+      return table.slice(1).map((r) => ({
+        date:          iDate   !== -1 ? (r[iDate]   || '').trim() : '',
+        event_name:    iEvent  !== -1 ? (r[iEvent]  || '').trim() : '',
+        lgu:           iLgu    !== -1 ? (r[iLgu]    || '').trim() : '',
+        announce_time: iTime   !== -1 ? (r[iTime]   || '').trim() : '',
+        offset_hrs:    iOffset !== -1 ? r[iOffset] : '',
+        warning_tier:  iTier   !== -1 ? (r[iTier]   || '').trim() : '',
+      }));
+    }
+
+    async function loadRows() {
+      let lastErr = null;
+      for (const path of LOCAL_CSV_CANDIDATES) {
+        try {
+          const res = await fetch(path, { cache: 'no-store' });
+          if (!res.ok) { lastErr = new Error(`${path} → HTTP ${res.status}`); continue; }
+          const rows = csvToRows(await res.text());
+          if (!rows.length) { lastErr = new Error(`${path} returned 0 rows`); continue; }
+          return { rows, source: 'local', path, note: '' };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      const hint = window.location.protocol === 'file:'
+        ? 'Tip: browsers block fetch() on file:// URLs — serve the folder via a local server.'
+        : (lastErr?.message || 'Could not read ./assets/map_feed.csv');
+      return { rows: MOCK_CASE_DATA, source: 'mock', path: '', note: `Could not load local CSV (${hint}) — showing fallback data.` };
+    }
+
+    const state = {
+      events: new Map(),
+      eventKey: null,
+      selectedLgu: null,
+      source: 'mock',
+    };
+
+    function buildEvents(rows) {
+      const events = new Map();
+      for (const r of rows) {
+        if (!r.date && !r.event_name) continue;
+        const key = `${r.date}||${r.event_name}`;
+        if (!events.has(key)) events.set(key, { key, date: r.date, event_name: r.event_name, byLgu: new Map() });
+        const k = lguKey(r.lgu);
+        if (!CANONICAL.has(k)) continue;
+        events.get(key).byLgu.set(k, { ...r, lgu: CANONICAL.get(k), offset_hrs: parseOffset(r.offset_hrs) });
+      }
+      return events;
+    }
+
+    function pickDefaultEvent(sortedEvents) {
+      const q = (SHOWCASE_EVENT || '').trim().toLowerCase();
+      if (q) {
+        const hit = sortedEvents.find((e) =>
+          e.key.toLowerCase() === q || e.event_name.toLowerCase() === q || e.date.toLowerCase() === q);
+        if (hit) return hit.key;
+      }
+      return sortedEvents[0]?.key ?? null;
+    }
+
+    const els = {
+      select:      $('#event-select'),
+      banner:      $('#data-banner'),
+      pane:        $('#map-pane'),
+      tooltip:     $('#map-tooltip'),
+      svg:         $('#ncr-map'),
+      placeholder: $('#map-placeholder'),
+      list:        $('#lgu-list'),
+      details:     $('#details-body'),
+      title:       $('#event-title'),
+      meta:        $('#event-meta'),
+      cPrev:       $('#count-prevent'),
+      cReact:      $('#count-react'),
+      cNone:       $('#count-none'),
+      median:      $('#event-median'),
+    };
+
+    let mapPaths = [];
+
+    function wireMap() {
+      mapPaths = $$('#ncr-map [data-lgu]');
+      els.placeholder.style.display = mapPaths.length ? 'none' : '';
+      for (const p of mapPaths) {
+        const k = lguKey(p.getAttribute('data-lgu'));
+        const name = CANONICAL.get(k);
+        if (!name) continue;
+        p.dataset.canonical = name;
+        p.setAttribute('tabindex', '0');
+        p.setAttribute('role', 'button');
+        p.setAttribute('aria-label', name);
+        p.addEventListener('pointerenter', (e) => showTooltip(name, e));
+        p.addEventListener('pointermove',  (e) => moveTooltip(e));
+        p.addEventListener('pointerleave', hideTooltip);
+        p.addEventListener('focus', () => showTooltipAtElement(name, p));
+        p.addEventListener('blur', hideTooltip);
+        p.addEventListener('click', () => selectLgu(name));
+        p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectLgu(name); } });
+      }
+    }
+
+    function buildList() {
+      els.list.innerHTML = '';
+      for (const name of NCR_LGUS) {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <button type="button" class="lgu" data-chip="${escapeHTML(name)}">
+            <span class="lgu__name"><i class="chip-dot"></i>${escapeHTML(name)}</span>
+            <span class="chip-offset">—</span>
+          </button>`;
+        const btn = li.firstElementChild;
+        btn.addEventListener('click', () => selectLgu(name));
+        btn.addEventListener('pointerenter', (e) => showTooltip(name, e));
+        btn.addEventListener('pointermove', (e) => moveTooltip(e));
+        btn.addEventListener('pointerleave', hideTooltip);
+        els.list.appendChild(li);
+      }
+    }
+
+    function tooltipHTML(name) {
+      const ev = state.events.get(state.eventKey);
+      const row = ev?.byLgu.get(lguKey(name));
+      const st = statusOf(row);
+      const line = st === 'none' ? 'No suspension' : fmtOffset(row.offset_hrs);
+      return `<strong>${escapeHTML(name)}</strong><br><span style="color:${STATUS[st].color}">${escapeHTML(line)}</span>`;
+    }
+    function placeTooltip(clientX, clientY) {
+      const r = els.pane.getBoundingClientRect();
+      const x = Math.min(Math.max(clientX - r.left + 14, 8), r.width - 190);
+      const y = Math.min(Math.max(clientY - r.top + 14, 8), r.height - 60);
+      els.tooltip.style.left = x + 'px';
+      els.tooltip.style.top = y + 'px';
+    }
+    function showTooltip(name, e) { els.tooltip.innerHTML = tooltipHTML(name); els.tooltip.classList.remove('hidden'); placeTooltip(e.clientX, e.clientY); }
+    function moveTooltip(e) { placeTooltip(e.clientX, e.clientY); }
+    function showTooltipAtElement(name, el) { const b = el.getBoundingClientRect(); els.tooltip.innerHTML = tooltipHTML(name); els.tooltip.classList.remove('hidden'); placeTooltip(b.left + b.width / 2, b.top + b.height / 2); }
+    function hideTooltip() { els.tooltip.classList.add('hidden'); }
+
+    function renderDetails() {
+      const name = state.selectedLgu;
+      if (!name) return;
+      const ev = state.events.get(state.eventKey);
+      const row = ev?.byLgu.get(lguKey(name));
+      const st = statusOf(row);
+      const tierRaw = (row?.warning_tier || '').trim();
+      const tierKey = TIER_CLASSES.includes(tierRaw.toLowerCase()) ? tierRaw.toLowerCase() : 'none';
+
+      els.details.className = '';
+      els.details.innerHTML = `
+        <h4 class="details__name">${escapeHTML(name)}</h4>
+        <p class="status" style="color:${STATUS[st].color}"><i style="background:${STATUS[st].color}"></i>${STATUS[st].label}</p>
+        ${st === 'none'
+          ? `<p class="details__hint" style="margin-top:var(--s-2)">No class suspension recorded for this LGU during this event.</p>`
+          : `<dl class="details__grid">
+               <div><dt class="meta">Announced</dt><dd>${escapeHTML(row.announce_time || '—')}</dd></div>
+               <div><dt class="meta">Offset (hrs)</dt><dd>${row.offset_hrs >= 0 ? '+' : ''}${row.offset_hrs.toFixed(2)} h</dd></div>
+               <div class="details__wide"><dt class="meta">Relative to 06:00 AM</dt><dd>${escapeHTML(fmtOffset(row.offset_hrs))}</dd></div>
+               <div class="details__wide"><dt class="meta">PAGASA Warning</dt><dd><span class="tier tier--${tierKey}">${escapeHTML(tierRaw || 'None')}</span></dd></div>
+             </dl>`}`;
+    }
+
+    function selectLgu(name) {
+      state.selectedLgu = name;
+      for (const p of mapPaths) {
+        p.classList.toggle('is-selected', p.dataset.canonical === name);
+      }
+      for (const btn of $$('[data-chip]', els.list)) {
+        btn.classList.toggle('is-selected', btn.dataset.chip === name);
+      }
+      renderDetails();
+    }
+
+    function renderEvent(key) {
+      state.eventKey = key;
+      const ev = state.events.get(key);
+      if (!ev) return;
+
+      els.title.textContent = ev.event_name || ev.date || 'Weather Event';
+      els.meta.textContent = ev.date ? `Class Date: ${ev.date}` : '';
+
+      let cPrev = 0, cReact = 0, cNone = 0;
+      const offsets = [];
+
+      for (const name of NCR_LGUS) {
+        const k = lguKey(name);
+        const row = ev.byLgu.get(k);
+        const st = statusOf(row);
+        if (st === 'preventive') { cPrev++; offsets.push(row.offset_hrs); }
+        else if (st === 'reactive') { cReact++; offsets.push(row.offset_hrs); }
+        else cNone++;
+
+        const path = mapPaths.find((p) => p.dataset.canonical === name);
+        if (path) path.style.fill = STATUS[st].color;
+
+        const chip = $(`[data-chip="${CSS.escape(name)}"]`, els.list);
+        if (chip) {
+          chip.querySelector('.chip-dot').style.background = STATUS[st].color;
+          chip.querySelector('.chip-offset').textContent =
+            st === 'none' ? '—' : `${row.offset_hrs >= 0 ? '+' : ''}${row.offset_hrs.toFixed(1)}h`;
+        }
+      }
+
+      els.cPrev.textContent = cPrev;
+      els.cReact.textContent = cReact;
+      els.cNone.textContent = cNone;
+
+      const med = median(offsets);
+      els.median.textContent = Number.isNaN(med)
+        ? 'Median offset: —'
+        : `Median offset: ${med >= 0 ? '+' : ''}${med.toFixed(2)} h (${fmtOffset(med)})`;
+
+      if (state.selectedLgu) renderDetails();
+    }
+
+    async function init() {
+      wireMap();
+      buildList();
+
+      const { rows, source, note } = await loadRows();
+      state.source = source;
+      if (note) {
+        els.banner.textContent = note;
+        els.banner.classList.remove('hidden');
+      }
+
+      state.events = buildEvents(rows);
+      const sorted = Array.from(state.events.values()).sort((a, b) => b.date.localeCompare(a.date));
+
+      els.select.innerHTML = '';
+      for (const ev of sorted) {
+        const opt = document.createElement('option');
+        opt.value = ev.key;
+        opt.textContent = ev.date && ev.event_name
+          ? `${ev.date} — ${ev.event_name}`
+          : (ev.event_name || ev.date);
+        els.select.appendChild(opt);
+      }
+
+      els.select.addEventListener('change', () => renderEvent(els.select.value));
+
+      const initial = pickDefaultEvent(sorted);
+      if (initial) {
+        els.select.value = initial;
+        renderEvent(initial);
+      }
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
